@@ -28,11 +28,11 @@ if os.path.exists(_weights_path):
         if _opt:
             _SCORING_WEIGHTS.update(_opt)
             print(f"[Pipeline] Loaded optimal scoring weights: FAISS={_SCORING_WEIGHTS['faiss_weight']}, "
-                  f"GIN={_SCORING_WEIGHTS['gin_weight']}, α={_SCORING_WEIGHTS['iddw_alpha']}")
+                  f"GIN={_SCORING_WEIGHTS['gin_weight']}, alpha={_SCORING_WEIGHTS['iddw_alpha']}")
     except Exception as _e:
         print(f"[Pipeline] Could not load optimal weights: {_e}")
 else:
-    print(f"[Pipeline] Using default scoring weights: FAISS=0.60, GIN=0.40, α=0.35")
+    print(f"[Pipeline] Using default scoring weights: FAISS=0.60, GIN=0.40, alpha=0.35")
 
 
 import urllib.parse

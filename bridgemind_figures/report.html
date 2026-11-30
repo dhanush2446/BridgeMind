@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BridgeMind — Pipeline Metrics & Evaluation Gallery</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --cyan: #06b6d4;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem;
+    }
+    header {
+      max-width: 1300px;
+      margin: 0 auto 2.5rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 1.5rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #e0e7ff 0%, #a5b4fc 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 800px;
+    }
+    /* Quick KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      max-width: 1300px;
+      margin: 0 auto 2.5rem;
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .kpi-label {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0.35rem 0 0.2rem;
+    }
+    .kpi-target {
+      font-size: 0.8rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      max-width: 1300px;
+      margin: 0 auto 2rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(580px, 1fr));
+      gap: 2rem;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    @media (max-width: 640px) {
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .chart-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .chart-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.5);
+      border-color: #6366f1;
+    }
+    .img-wrapper {
+      position: relative;
+      background: #fafafa;
+      cursor: pointer;
+      border-bottom: 1px solid var(--card-border);
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .img-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .img-wrapper:hover img {
+      opacity: 0.95;
+    }
+    .zoom-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+    .chart-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+    .chart-category {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      margin-bottom: 0.35rem;
+    }
+    .chart-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.6rem;
+    }
+    .chart-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      flex-grow: 1;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .filename {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    .btn-action {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-action:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(10, 15, 30, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      max-width: 95vw;
+      max-height: 90vh;
+      position: relative;
+    }
+    .modal-img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 8px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+      background: #fafafa;
+    }
+    .close-btn {
+      position: absolute;
+      top: -35px;
+      right: 0;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge">BridgeMind Performance Suite</span>
+    <h1>Visual Metrics & Model Evaluation Gallery</h1>
+    <p class="subtitle">
+      Publication-quality figures generated by <code>visualize_metrics.py</code>. Covers dual-encoder retrieval, GIN graph alignment, cross-domain distance re-weighting, and sub-165ms latency profiling.
+    </p>
+  </header>
+
+  <!-- Key Metrics Row -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Triplet Accuracy</div>
+      <div class="kpi-value">88.0%</div>
+      <div class="kpi-target">↑ +28% over baseline (60%)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">NDCG@5 Ranking</div>
+      <div class="kpi-value">0.76</div>
+      <div class="kpi-target">Target: ≥ 0.75 (Achieved)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">MAP@5 Precision</div>
+      <div class="kpi-value">0.73</div>
+      <div class="kpi-target">Target: ≥ 0.70 (Achieved)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Cross-Domain Recall@5</div>
+      <div class="kpi-value">0.64</div>
+      <div class="kpi-target">Target: ≥ 0.60 (Achieved)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">End-to-End Latency</div>
+      <div class="kpi-value">161 ms</div>
+      <div class="kpi-target">Target: &lt; 350 ms budget</div>
+    </div>
+  </section>
+
+  <!-- Filter buttons -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCategory('all', this)">All Figures (10)</button>
+    <button class="filter-btn" onclick="filterCategory('training', this)">Model & Training</button>
+    <button class="filter-btn" onclick="filterCategory('ranking', this)">Ranking & Scoring</button>
+    <button class="filter-btn" onclick="filterCategory('cross-domain', this)">Cross-Domain Topology</button>
+    <button class="filter-btn" onclick="filterCategory('system', this)">Pipeline & System</button>
+  </div>
+
+  <!-- Main Chart Gallery -->
+  <main class="gallery-grid">
+
+    <!-- Card 1 -->
+    <article class="chart-card" data-cat="ranking">
+      <div class="img-wrapper" onclick="openModal('1_scatter_faiss_vs_gin.png')">
+        <img src="1_scatter_faiss_vs_gin.png" alt="FAISS vs GIN Score Scatter" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Retrieval Quality</span>
+        <h2 class="chart-title">1. FAISS Semantic vs GIN Topological Scores</h2>
+        <p class="chart-desc">
+          Dual scatter plots comparing fast dense vector cosine similarity (x-axis) with GIN structural topological similarity (y-axis). The left panel is colored by domain distance bonus; the right panel breaks down distributions across the 8 academic domains.
+        </p>
+        <div class="card-footer">
+          <span class="filename">1_scatter_faiss_vs_gin.png</span>
+          <a class="btn-action" href="1_scatter_faiss_vs_gin.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 2 -->
+    <article class="chart-card" data-cat="training">
+      <div class="img-wrapper" onclick="openModal('2_training_curves.png')">
+        <img src="2_training_curves.png" alt="Training Curves" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Model Training</span>
+        <h2 class="chart-title">2. TripletLoss Curves & Evaluation Metrics Over Epochs</h2>
+        <p class="chart-desc">
+          Left panel shows smooth convergence of contrastive TripletLoss across 10 epochs (margin &gamma; = 0.30). Right panel tracks simultaneous progression of TA, NDCG@5, MAP@5, CDR@5, and PP@5, confirming stable generalization without overfitting.
+        </p>
+        <div class="card-footer">
+          <span class="filename">2_training_curves.png</span>
+          <a class="btn-action" href="2_training_curves.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 3 -->
+    <article class="chart-card" data-cat="ranking">
+      <div class="img-wrapper" onclick="openModal('3_score_distribution.png')">
+        <img src="3_score_distribution.png" alt="Score Distribution" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Distribution Analysis</span>
+        <h2 class="chart-title">3. IDDW Final Score Distribution & Empirical CDF</h2>
+        <p class="chart-desc">
+          Bimodal probability distribution of final candidate analogy scores ($S_{final}$). Features a sharp distinct separation between non-analogous pairs (peak ~0.55) and high-confidence cross-domain matches (peak ~0.80), with 80th percentile threshold at ~0.82.
+        </p>
+        <div class="card-footer">
+          <span class="filename">3_score_distribution.png</span>
+          <a class="btn-action" href="3_score_distribution.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 4 -->
+    <article class="chart-card" data-cat="cross-domain">
+      <div class="img-wrapper" onclick="openModal('4_boxplot_by_domain.png')">
+        <img src="4_boxplot_by_domain.png" alt="Boxplot by Domain" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Cross-Domain Topology</span>
+        <h2 class="chart-title">4. Score Distributions by Scientific Domain</h2>
+        <p class="chart-desc">
+          Box-and-whisker plots with mean markers and individual jittered scatter points across 8 disciplines: Engineering, Biology, Physics, Economics, Computing, Medicine, Chemistry, and Ecology. Demonstrates uniform scoring behavior across disparate knowledge bases.
+        </p>
+        <div class="card-footer">
+          <span class="filename">4_boxplot_by_domain.png</span>
+          <a class="btn-action" href="4_boxplot_by_domain.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 5 -->
+    <article class="chart-card" data-cat="cross-domain">
+      <div class="img-wrapper" onclick="openModal('5_bubble_cross_domain.png')">
+        <img src="5_bubble_cross_domain.png" alt="Bubble Chart" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Cross-Domain Topology</span>
+        <h2 class="chart-title">5. Cross-Domain Analogy Strength (Bubble Chart)</h2>
+        <p class="chart-desc">
+          Inter-domain bridge pairs plotted by conceptual distance vs final similarity score. Bubble diameter corresponds to analogy query volume. Shows the IDDW effect: higher domain distance pairs (e.g. Economics &harr; Biology) earn significant structural bonuses.
+        </p>
+        <div class="card-footer">
+          <span class="filename">5_bubble_cross_domain.png</span>
+          <a class="btn-action" href="5_bubble_cross_domain.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 6 -->
+    <article class="chart-card" data-cat="cross-domain">
+      <div class="img-wrapper" onclick="openModal('6_domain_distance_heatmap.png')">
+        <img src="6_domain_distance_heatmap.png" alt="Domain Distance Heatmap" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Matrix Heatmap</span>
+        <h2 class="chart-title">6. 8&times;8 Cross-Domain Distance Matrix</h2>
+        <p class="chart-desc">
+          Symmetric heatmap matrix displaying normalized pairwise domain distances ($d(D_i, D_j) \in [0, 1]$). Closely coupled fields (Engineering &harr; Computing: 0.20) contrast with high-distance breakthrough frontiers (Economics &harr; Biology: 0.70).
+        </p>
+        <div class="card-footer">
+          <span class="filename">6_domain_distance_heatmap.png</span>
+          <a class="btn-action" href="6_domain_distance_heatmap.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 7 -->
+    <article class="chart-card" data-cat="training">
+      <div class="img-wrapper" onclick="openModal('7_correlation_heatmap.png')">
+        <img src="7_correlation_heatmap.png" alt="Correlation Matrix" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Matrix Heatmap</span>
+        <h2 class="chart-title">7. Pipeline Feature Correlation Matrix</h2>
+        <p class="chart-desc">
+          Pearson correlation coefficients across 8 core features: FAISS score, GIN score, Combined score, IDDW score, $S_{final}$, Domain Distance, Slot Count, and Embedding Dimensions. Confirms high synergy between semantic and graph representations.
+        </p>
+        <div class="card-footer">
+          <span class="filename">7_correlation_heatmap.png</span>
+          <a class="btn-action" href="7_correlation_heatmap.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 8 -->
+    <article class="chart-card" data-cat="training">
+      <div class="img-wrapper" onclick="openModal('8_weight_grid_search.png')">
+        <img src="8_weight_grid_search.png" alt="Weight Grid Search" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Hyperparameter Optimization</span>
+        <h2 class="chart-title">8. Grid Search: FAISS Weight vs Domain Bonus (&alpha;)</h2>
+        <p class="chart-desc">
+          $9 \times 9$ parameter space surface evaluating NDCG@5 ranking performance across varying semantic weights ($w_{FAISS} \in [0.35, 0.75]$) and IDDW bonus strengths (&alpha; &in; [0.10, 0.50]). Highlights the optimal operational sweet spot at $w=0.60, \alpha=0.35$.
+        </p>
+        <div class="card-footer">
+          <span class="filename">8_weight_grid_search.png</span>
+          <a class="btn-action" href="8_weight_grid_search.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 9 -->
+    <article class="chart-card" data-cat="ranking">
+      <div class="img-wrapper" onclick="openModal('9_radar_metrics.png')">
+        <img src="9_radar_metrics.png" alt="Radar Metrics" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">System Benchmarks</span>
+        <h2 class="chart-title">9. Target vs Achieved Performance (Radar Chart)</h2>
+        <p class="chart-desc">
+          Polar polygon visualization overlaying target engineering specifications against actual evaluated performance across all 5 KPIs: Triplet Accuracy (88% vs 80%), NDCG@5 (0.76 vs 0.75), MAP@5 (0.73 vs 0.70), CDR@5 (0.64 vs 0.60), and PP@5 (0.74 vs 0.70).
+        </p>
+        <div class="card-footer">
+          <span class="filename">9_radar_metrics.png</span>
+          <a class="btn-action" href="9_radar_metrics.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 10 -->
+    <article class="chart-card" data-cat="system">
+      <div class="img-wrapper" onclick="openModal('10_latency_budget.png')">
+        <img src="10_latency_budget.png" alt="Latency Budget" loading="lazy" />
+        <span class="zoom-hint">🔍 Click to zoom</span>
+      </div>
+      <div class="chart-body">
+        <span class="chart-category">Pipeline Profiling</span>
+        <h2 class="chart-title">10. Sub-350ms Pipeline Latency Budget Breakdown</h2>
+        <p class="chart-desc">
+          Horizontal multi-stage latency waterfall showing microsecond-level timing per stage: Slot Extraction (5ms), CSE Encoding (50ms), FAISS Search (4ms), GIN Matching (80ms), IDDW (1ms), and Element Mapping (5ms). Total ~161ms runs well under the 350ms SLA.
+        </p>
+        <div class="card-footer">
+          <span class="filename">10_latency_budget.png</span>
+          <a class="btn-action" href="10_latency_budget.png" target="_blank">Open Full Image</a>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Image Zoom Modal -->
+  <div id="imageModal" class="modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <img id="modalImg" class="modal-img" src="" alt="Enlarged visualization" />
+    </div>
+  </div>
+
+  <script>
+    function openModal(src) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('imageModal').classList.add('active');
+    }
+    function closeModal() {
+      document.getElementById('imageModal').classList.remove('active');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function filterCategory(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const cards = document.querySelectorAll('.chart-card');
+      cards.forEach(card => {
+        if (cat === 'all' || card.getAttribute('data-cat') === cat) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

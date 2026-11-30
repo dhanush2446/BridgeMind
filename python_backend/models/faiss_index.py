@@ -76,6 +76,7 @@ class FaissSearchEngine:
                 rows = cursor.fetchall()
                 conn.close()
                 
+                texts_for_embedding = []
                 for row in rows:
                     item = {
                         "id": row[0],
@@ -87,9 +88,12 @@ class FaissSearchEngine:
                         "url": row[6] if len(row) > 6 and row[6] else f"https://scholar.google.com/scholar?q={row[2]}"
                     }
                     text_for_embedding = f"Pattern: {item['abstract_pattern']}. Domain: {item['domain']}. Problem: {item['problem']}"
-                    vec = self.encoder.encode_text(text_for_embedding)
-                    embeddings_list.append(vec)
+                    texts_for_embedding.append(text_for_embedding)
                     self.items.append(item)
+                
+                print(f"[FAISS Engine] Batch-encoding {len(texts_for_embedding)} texts...")
+                batch_vecs = self.encoder.encode_batch(texts_for_embedding)
+                embeddings_list = list(batch_vecs)
             except Exception as e:
                 print(f"[FAISS DB Warning] Could not load SQLite DB: {e}")
 

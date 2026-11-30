@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import type { FullAnalysis, AnalogySuggestion, BrokenBridgeReport, HybridSolution, ImpactProblem, ProblemStructure } from "@/lib/analogy-engine";
+import type { FullAnalysis, AnalogySuggestion, BrokenBridgeReport, HybridSolution, ImpactProblem, ProblemStructure, DiscoveredMechanism, CompletedStructure, PredictedBridge, WikiMechanism } from "@/lib/analogy-engine";
 import { getCleanPaperUrl } from "@/lib/paper-utils";
 import type { StructuralPattern } from "@/lib/seed-data";
 import SolutionVisualizer from "@/components/SolutionVisualizer";
@@ -1008,6 +1008,346 @@ function PatternPanel({ pattern }: { pattern: StructuralPattern }) {
 }
 
 /* ══════════════════════════════════════════════
+   MECHANISM DISCOVERY PANEL (V2)
+   ══════════════════════════════════════════════ */
+
+function MechanismPanel({ mechanism }: { mechanism: NonNullable<FullAnalysis["discoveredMechanism"]> }) {
+  const [expandedChain, setExpandedChain] = useState<number | null>(null);
+
+  const chainTypeColors: Record<string, string> = {
+    "positive-feedback": "red",
+    "negative-feedback": "green",
+    "cascade": "amber",
+    "buffered": "blue",
+    "linear": "cyan",
+    "cyclic": "purple",
+  };
+
+  return (
+    <div className={styles.structPanel}>
+      <h3 className={styles.panelTitle}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" strokeWidth="2">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+        </svg>
+        Mechanism Discovery
+      </h3>
+
+      <p className={styles.structSummary}>{mechanism.mechanismSummary}</p>
+
+      {/* Mechanism Signature Overview */}
+      <div className={styles.structAbstract} style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
+        <span>
+          <span className={styles.structAbstractLabel}>Dominant Chain:</span>
+          <span className={`tag tag-${chainTypeColors[mechanism.signature.dominantChainType] || "cyan"}`} style={{ marginLeft: "0.3rem" }}>
+            {mechanism.signature.dominantChainType}
+          </span>
+        </span>
+        <span>
+          <span className={styles.structAbstractLabel}>Feedback Loops:</span>
+          <span className={styles.structAbstractValue}> {mechanism.signature.feedbackCount}</span>
+        </span>
+        <span>
+          <span className={styles.structAbstractLabel}>Cascade Depth:</span>
+          <span className={styles.structAbstractValue}> {mechanism.signature.cascadeDepth}</span>
+        </span>
+      </div>
+
+      {/* Role Profile */}
+      <div style={{ margin: "1rem 0" }}>
+        <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.5rem" }}>Functional Role Profile</h4>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          {Object.entries(mechanism.signature.roleProfile).filter(([,v]) => v > 0).map(([role, count]) => (
+            <span key={role} className="tag tag-cyan" style={{ display: "flex", gap: "0.3rem", alignItems: "center" }}>
+              {role} <strong>×{count}</strong>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Causal Chains */}
+      {mechanism.causalChains.length > 0 && (
+        <div style={{ marginTop: "1.5rem" }}>
+          <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.75rem" }}>
+            Extracted Causal Chains ({mechanism.causalChains.length})
+          </h4>
+          {mechanism.causalChains.map((chain, i) => (
+            <div key={i} style={{
+              padding: "0.75rem 1rem",
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              borderRadius: "8px",
+              marginBottom: "0.5rem",
+              cursor: "pointer",
+            }}
+              onClick={() => setExpandedChain(expandedChain === i ? null : i)}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                <span className={`tag tag-${chainTypeColors[chain.chainType] || "cyan"}`}>{chain.chainType}</span>
+                <span style={{ color: "var(--accent-cyan)", fontWeight: 600 }}>{chain.trigger}</span>
+                <span style={{ color: "rgba(255,255,255,0.4)" }}>→</span>
+                {chain.mediators.slice(0, 2).map((m, j) => (
+                  <React.Fragment key={j}>
+                    <span style={{ color: "var(--accent-amber)" }}>{m}</span>
+                    <span style={{ color: "rgba(255,255,255,0.4)" }}>→</span>
+                  </React.Fragment>
+                ))}
+                <span style={{ color: "var(--accent-green)", fontWeight: 600 }}>{chain.effect}</span>
+              </div>
+              {expandedChain === i && chain.regulators.length > 0 && (
+                <div style={{ marginTop: "0.5rem", paddingTop: "0.5rem", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                  <span style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>Regulators: </span>
+                  {chain.regulators.map((r, j) => (
+                    <span key={j} className="tag tag-purple" style={{ marginLeft: "0.25rem" }}>{r}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Causal Links */}
+      {mechanism.causalLinks.length > 0 && (
+        <div style={{ marginTop: "1.5rem" }}>
+          <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.75rem" }}>
+            Raw Causal Links ({mechanism.causalLinks.length})
+          </h4>
+          <div className={styles.elementGrid}>
+            {mechanism.causalLinks.slice(0, 12).map((link, i) => (
+              <div key={i} className={styles.element}>
+                <div className={styles.elementHeader}>
+                  <span className={`tag tag-${link.type === "inhibits" || link.type === "degrades" ? "red" : link.type === "amplifies" ? "amber" : "green"}`}>{link.type}</span>
+                  <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.4)" }}>{Math.round(link.confidence * 100)}%</span>
+                </div>
+                <span className={styles.elementName}>{link.cause}</span>
+                <span style={{ color: "rgba(255,255,255,0.3)", fontSize: "0.75rem" }}>→ {link.effect}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Fingerprint */}
+      <div style={{ marginTop: "1rem", padding: "0.5rem 0.75rem", background: "rgba(0,229,255,0.05)", borderRadius: "6px", border: "1px solid rgba(0,229,255,0.15)" }}>
+        <span style={{ fontSize: "0.72rem", color: "rgba(0,229,255,0.7)", fontWeight: 600 }}>MECHANISM FINGERPRINT: </span>
+        <code style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.6)" }}>{mechanism.signature.abstractFingerprint}</code>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════
+   STRUCTURAL COMPLETION PANEL (V2)
+   ══════════════════════════════════════════════ */
+
+function CompletionPanel({ completion }: { completion: NonNullable<FullAnalysis["structuralCompletion"]> }) {
+  const severityColors: Record<string, string> = {
+    critical: "red",
+    important: "amber",
+    optional: "blue",
+  };
+
+  return (
+    <div className={styles.structPanel}>
+      <h3 className={styles.panelTitle}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" strokeWidth="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <polyline points="22 4 12 14.01 9 11.01" />
+        </svg>
+        Structural Completion
+      </h3>
+
+      {/* Completeness Score */}
+      <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", marginBottom: "1.5rem" }}>
+        <ConfidenceRing value={completion.completenessScore} size={80} label="Completeness" />
+        <div>
+          <div className={styles.structAbstract}>
+            <span className={styles.structAbstractLabel}>Archetype Match:</span>
+            <span className={styles.structAbstractValue}> {completion.archetypeMatch}</span>
+          </div>
+          <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.5)", marginTop: "0.25rem" }}>
+            {completion.gaps.length} gap{completion.gaps.length !== 1 ? "s" : ""} detected · {completion.inferredElements.length} element{completion.inferredElements.length !== 1 ? "s" : ""} inferred
+          </p>
+        </div>
+      </div>
+
+      {/* Structural Gaps */}
+      {completion.gaps.length > 0 && (
+        <div style={{ marginBottom: "1.5rem" }}>
+          <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.75rem" }}>
+            🔍 Detected Gaps
+          </h4>
+          {completion.gaps.map((gap, i) => (
+            <div key={i} style={{
+              padding: "0.75rem 1rem",
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              borderRadius: "8px",
+              marginBottom: "0.5rem",
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.3rem" }}>
+                <span className={`tag tag-${severityColors[gap.severity]}`}>{gap.severity}</span>
+                <span style={{ fontWeight: 600, color: "rgba(255,255,255,0.9)", fontSize: "0.85rem" }}>
+                  Missing: {gap.missingSlot}
+                </span>
+                <span style={{ marginLeft: "auto", fontSize: "0.72rem", color: "rgba(255,255,255,0.4)" }}>
+                  {Math.round(gap.confidence * 100)}% confident
+                </span>
+              </div>
+              <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.6)", margin: 0 }}>{gap.reason}</p>
+              <p style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.4)", margin: "0.25rem 0 0 0" }}>
+                Inferred from: {gap.inferredFrom}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Inferred Elements */}
+      {completion.inferredElements.length > 0 && (
+        <div>
+          <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.75rem" }}>
+            💡 Inferred Missing Elements
+          </h4>
+          <div className={styles.elementGrid}>
+            {completion.inferredElements.map((el, i) => (
+              <div key={i} className={styles.element} style={{ borderColor: "rgba(16, 185, 129, 0.2)" }}>
+                <div className={styles.elementHeader}>
+                  <span className="tag tag-green">{el.type}</span>
+                  <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.4)" }}>{Math.round(el.confidence * 100)}%</span>
+                </div>
+                <span className={styles.elementName}>{el.name}</span>
+                <span className={styles.elementDesc}>{el.description}</span>
+                <p style={{ fontSize: "0.72rem", color: "rgba(168,85,247,0.8)", margin: "0.3rem 0 0 0", fontStyle: "italic" }}>
+                  {el.rationale}
+                </p>
+                {el.sourcePattern && (
+                  <span style={{ fontSize: "0.68rem", color: "rgba(255,255,255,0.3)" }}>
+                    From pattern: {el.sourcePattern}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════
+   PREDICTED NOVEL BRIDGES PANEL (V2)
+   ══════════════════════════════════════════════ */
+
+function PredictionsPanel({ predictions }: { predictions: NonNullable<FullAnalysis["predictedBridges"]> }) {
+  const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
+
+  const impactColors: Record<string, string> = {
+    breakthrough: "red",
+    significant: "amber",
+    incremental: "blue",
+    speculative: "purple",
+  };
+
+  const impactIcons: Record<string, string> = {
+    breakthrough: "🌟",
+    significant: "⚡",
+    incremental: "📈",
+    speculative: "🔮",
+  };
+
+  return (
+    <div className={styles.impactPanel}>
+      <h3 className={styles.panelTitle}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" strokeWidth="2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        Predicted Undiscovered Bridges
+      </h3>
+
+      <p className={styles.impactSubtitle}>
+        These domain pairs share deep structural similarity but have zero or few existing analogies — high potential for novel discoveries.
+      </p>
+
+      <div className={styles.impactGrid}>
+        {predictions.map((pred, i) => (
+          <div
+            key={pred.id}
+            className={`${styles.impactCard} ${expandedIdx === i ? styles.impactCardExpanded : ""}`}
+          >
+            <div className={styles.impactCardHeader}>
+              <span className={styles.impactTitle}>
+                {pred.domainA} ⟷ {pred.domainB}
+              </span>
+              <div className={styles.impactTags}>
+                <span className={`tag tag-${impactColors[pred.potentialImpact]}`}>
+                  {impactIcons[pred.potentialImpact]} {pred.potentialImpact}
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.impactRings}>
+              <ConfidenceRing value={pred.noveltyScore} size={54} label="Novelty" />
+              <ConfidenceRing value={pred.structuralSimilarity} size={54} label="Structural" />
+              <ConfidenceRing value={pred.confidence} size={54} label="Confidence" />
+            </div>
+
+            <p className={styles.impactDesc}>{pred.suggestedMechanismTransfer}</p>
+
+            <button
+              className={styles.impactExpandBtn}
+              onClick={() => setExpandedIdx(expandedIdx === i ? null : i)}
+            >
+              {expandedIdx === i ? "Hide Details ▲" : "View Details ▼"}
+            </button>
+
+            {expandedIdx === i && (
+              <div className={styles.impactDetails}>
+                {pred.sharedPatterns.length > 0 && (
+                  <div className={styles.impactDetailItem}>
+                    <span className={styles.impactDetailLabel}>Shared Patterns:</span>
+                    <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.3rem" }}>
+                      {pred.sharedPatterns.map((p, j) => (
+                        <span key={j} className="tag tag-cyan">{p}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {pred.uniquePatternsA.length > 0 && (
+                  <div className={styles.impactDetailItem}>
+                    <span className={styles.impactDetailLabel}>Unique to {pred.domainA} (transfer → {pred.domainB}):</span>
+                    <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.3rem" }}>
+                      {pred.uniquePatternsA.map((p, j) => (
+                        <span key={j} className="tag tag-amber">{p}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {pred.uniquePatternsB.length > 0 && (
+                  <div className={styles.impactDetailItem}>
+                    <span className={styles.impactDetailLabel}>Unique to {pred.domainB} (transfer → {pred.domainA}):</span>
+                    <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.3rem" }}>
+                      {pred.uniquePatternsB.map((p, j) => (
+                        <span key={j} className="tag tag-green">{p}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className={styles.impactDetailItem}>
+                  <span className={styles.impactDetailLabel}>Domain Distance:</span>
+                  <p>{Math.round(pred.domainDistance * 100)}% — {pred.domainDistance > 0.6 ? "Very distant fields, high invention potential" : pred.domainDistance > 0.3 ? "Moderately distant, good transfer potential" : "Close fields, incremental insights"}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════
    LOADING STATE
    ══════════════════════════════════════════════ */
 
@@ -1015,15 +1355,18 @@ function LoadingState() {
   const steps = [
     "Extracting problem structure...",
     "Identifying entities, constraints, and flows...",
+    "Discovering causal mechanisms...",
+    "Building mechanism signature...",
     "Searching across 15+ knowledge domains...",
     "Finding structural matches in biology...",
     "Finding structural matches in engineering...",
     "Finding structural matches in ecology...",
     "Computing isomorphic mappings...",
     "Analyzing broken bridges...",
+    "Running structural completion...",
+    "Predicting undiscovered bridges...",
+    "Fetching Wikipedia enrichment...",
     "Synthesizing hybrid solution...",
-    "Discovering same-structure problems...",
-    "Matching to Universal Pattern Library...",
     "Compiling analysis report...",
   ];
 
@@ -1147,6 +1490,9 @@ export default function AnalyzePage() {
     { id: "hybrid", label: "Hybrid Solution", icon: "⚡" },
     { id: "impact", label: "Global Impact", icon: "🌍" },
     { id: "pattern", label: "Pattern Match", icon: "📐" },
+    { id: "mechanism", label: "Mechanism", icon: "⚙️" },
+    { id: "completion", label: "Completion", icon: "🧩" },
+    { id: "predictions", label: "Predictions", icon: "🔮" },
   ];
 
   return (
@@ -1223,6 +1569,65 @@ export default function AnalyzePage() {
                   <span className={styles.quickStatNumber}>{analysis.impactProblems.length}</span>
                   <span className={styles.quickStatLabel}>Impact Problems</span>
                 </div>
+              </div>
+            </div>
+
+            {/* V2 Engine Summary Cards */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem", marginBottom: "1.5rem" }}>
+              <div
+                style={{ padding: "1rem", background: analysis.discoveredMechanism ? "rgba(168,85,247,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${analysis.discoveredMechanism ? "rgba(168,85,247,0.3)" : "rgba(255,255,255,0.08)"}`, borderRadius: "10px", cursor: "pointer" }}
+                onClick={() => setActiveTab("mechanism")}
+              >
+                <div style={{ fontSize: "0.72rem", color: "rgba(168,85,247,0.9)", fontWeight: 700, textTransform: "uppercase" as const, marginBottom: "0.3rem" }}>⚙️ Mechanism</div>
+                {analysis.discoveredMechanism ? (
+                  <>
+                    <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>{analysis.discoveredMechanism.causalChains.length}</div>
+                    <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>causal chains · {analysis.discoveredMechanism.causalLinks.length} links</div>
+                  </>
+                ) : (
+                  <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>No data</div>
+                )}
+              </div>
+              <div
+                style={{ padding: "1rem", background: analysis.structuralCompletion ? "rgba(16,185,129,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${analysis.structuralCompletion ? "rgba(16,185,129,0.3)" : "rgba(255,255,255,0.08)"}`, borderRadius: "10px", cursor: "pointer" }}
+                onClick={() => setActiveTab("completion")}
+              >
+                <div style={{ fontSize: "0.72rem", color: "rgba(16,185,129,0.9)", fontWeight: 700, textTransform: "uppercase" as const, marginBottom: "0.3rem" }}>🧩 Completion</div>
+                {analysis.structuralCompletion ? (
+                  <>
+                    <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>{Math.round(analysis.structuralCompletion.completenessScore * 100)}%</div>
+                    <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>{analysis.structuralCompletion.gaps.length} gaps · {analysis.structuralCompletion.inferredElements.length} inferred</div>
+                  </>
+                ) : (
+                  <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>No data</div>
+                )}
+              </div>
+              <div
+                style={{ padding: "1rem", background: analysis.predictedBridges && analysis.predictedBridges.length > 0 ? "rgba(245,158,11,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${analysis.predictedBridges && analysis.predictedBridges.length > 0 ? "rgba(245,158,11,0.3)" : "rgba(255,255,255,0.08)"}`, borderRadius: "10px", cursor: "pointer" }}
+                onClick={() => setActiveTab("predictions")}
+              >
+                <div style={{ fontSize: "0.72rem", color: "rgba(245,158,11,0.9)", fontWeight: 700, textTransform: "uppercase" as const, marginBottom: "0.3rem" }}>🔮 Predictions</div>
+                {analysis.predictedBridges && analysis.predictedBridges.length > 0 ? (
+                  <>
+                    <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>{analysis.predictedBridges.length}</div>
+                    <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>novel bridges predicted</div>
+                  </>
+                ) : (
+                  <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>No data</div>
+                )}
+              </div>
+              <div
+                style={{ padding: "1rem", background: analysis.wikiEnrichment ? "rgba(56,189,248,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${analysis.wikiEnrichment ? "rgba(56,189,248,0.3)" : "rgba(255,255,255,0.08)"}`, borderRadius: "10px" }}
+              >
+                <div style={{ fontSize: "0.72rem", color: "rgba(56,189,248,0.9)", fontWeight: 700, textTransform: "uppercase" as const, marginBottom: "0.3rem" }}>📚 Wikipedia</div>
+                {analysis.wikiEnrichment ? (
+                  <>
+                    <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "#fff" }}>{analysis.wikiEnrichment.title}</div>
+                    <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>{analysis.wikiEnrichment.relatedConcepts?.length || 0} related concepts</div>
+                  </>
+                ) : (
+                  <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>No enrichment</div>
+                )}
               </div>
             </div>
 
@@ -1368,6 +1773,45 @@ export default function AnalyzePage() {
 
         {activeTab === "pattern" && analysis.matchedPattern && (
           <PatternPanel pattern={analysis.matchedPattern} />
+        )}
+
+        {activeTab === "mechanism" && (
+          analysis.discoveredMechanism ? (
+            <MechanismPanel mechanism={analysis.discoveredMechanism} />
+          ) : (
+            <div className={styles.structPanel}>
+              <h3 className={styles.panelTitle}>⚙️ Mechanism Discovery</h3>
+              <p style={{ color: "rgba(255,255,255,0.5)", padding: "2rem 0", textAlign: "center" }}>
+                Mechanism data is not available for this analysis. Try a more detailed problem description with causal relationships (e.g., &quot;X causes Y which leads to Z&quot;).
+              </p>
+            </div>
+          )
+        )}
+
+        {activeTab === "completion" && (
+          analysis.structuralCompletion ? (
+            <CompletionPanel completion={analysis.structuralCompletion} />
+          ) : (
+            <div className={styles.structPanel}>
+              <h3 className={styles.panelTitle}>🧩 Structural Completion</h3>
+              <p style={{ color: "rgba(255,255,255,0.5)", padding: "2rem 0", textAlign: "center" }}>
+                Structural completion data is not available. The problem structure may already be complete, or more structural elements are needed.
+              </p>
+            </div>
+          )
+        )}
+
+        {activeTab === "predictions" && (
+          analysis.predictedBridges && analysis.predictedBridges.length > 0 ? (
+            <PredictionsPanel predictions={analysis.predictedBridges} />
+          ) : (
+            <div className={styles.impactPanel}>
+              <h3 className={styles.panelTitle}>🔮 Predicted Undiscovered Bridges</h3>
+              <p style={{ color: "rgba(255,255,255,0.5)", padding: "2rem 0", textAlign: "center" }}>
+                Not enough domain data to predict novel bridges yet. As more problems are analyzed, the prediction matrix will grow.
+              </p>
+            </div>
+          )
         )}
       </div>
     </main>

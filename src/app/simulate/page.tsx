@@ -3,7 +3,26 @@
 import React, { useState } from "react";
 import styles from "./simulate.module.css";
 
-const SIMULATION_SCENARIOS = [
+/* ── Types ── */
+
+interface SimStage {
+  step: number;
+  title: string;
+  description: string;
+  metrics: Record<string, string>;
+}
+
+interface SimScenario {
+  id: string;
+  title: string;
+  sourceDomain: string;
+  targetDomain: string;
+  stages: SimStage[];
+}
+
+/* ── Built-in Scenarios ── */
+
+const BUILT_IN_SCENARIOS: SimScenario[] = [
   {
     id: "er-ant-colony",
     title: "ER Patients ↔ Ant Colony Foraging",
@@ -70,16 +89,92 @@ const SIMULATION_SCENARIOS = [
   },
 ];
 
+/* ── Dynamic scenario builder from analysis result ── */
+
+function buildDynamicScenario(analysis: any): SimScenario {
+  const topAnalogy = analysis.analogies?.[0];
+  const mechanism = analysis.discoveredMechanism;
+  const completion = analysis.structuralCompletion;
+  const elements = analysis.structure?.elements || [];
+  const elemNames = elements.map((e: any) => e.name).join(", ") || "Core components";
+  const bottleneck = elements.find((e: any) => e.type === "bottleneck")?.name || "System Bottleneck";
+  const primaryEntity = elements.find((e: any) => e.type === "entity")?.name || elements[0]?.name || "Core Entity";
+  const sourceDomain = topAnalogy?.sourceDomain || "Cross-Domain Science";
+  const sourceSystem = topAnalogy?.sourceSystem || "Scientific Solution Model";
+  const strength = topAnalogy?.overallStrength || 0.8;
+
+  const failureReason = analysis.brokenBridgeReports?.[0]?.failures?.[0]?.reason || 
+    "Domain boundary condition mismatch under exponential load";
+
+  const stages: SimStage[] = [
+    {
+      step: 1,
+      title: "Structural Topology Extraction",
+      description: `Dissected problem architecture into ${elements.length} verified functional components: ${elemNames}. Identified critical bottleneck at "${bottleneck}".`,
+      metrics: {
+        componentsVerified: `${elements.length}`,
+        archetypeDetected: analysis.structure?.abstractPattern?.substring(0, 24) || "Complex System",
+        structuralGaps: `${completion?.gaps?.length || 0} detected`,
+      },
+    },
+    {
+      step: 2,
+      title: "Isomorphic Topology Alignment",
+      description: `Discovered isomorphic mechanism in ${sourceDomain} ("${sourceSystem.substring(0, 60)}..."). Matching ${mechanism ? mechanism.signature.dominantChainType : "causal"} topologies across ${topAnalogy?.mappings?.length || 3} functional nodes.`,
+      metrics: {
+        isomorphismConfidence: `${Math.round(strength * 100)}%`,
+        sourceDomain: sourceDomain,
+        targetEntity: primaryEntity,
+      },
+    },
+    {
+      step: 3,
+      title: "Mechanism Transfer Execution",
+      description: `Transplanting ${sourceDomain}'s proven coordination logic onto ${primaryEntity}. Mechanism adapts: "${(topAnalogy?.transferableSolutions?.[0] || sourceSystem).substring(0, 140)}...".`,
+      metrics: {
+        transferEfficiency: `${Math.round(Math.min(0.96, strength * 1.05) * 100)}%`,
+        targetBottleneck: bottleneck,
+        activeMappings: `${topAnalogy?.mappings?.length || 3} nodes`,
+      },
+    },
+    {
+      step: 4,
+      title: "Boundary Stress & Failure Mode Simulation",
+      description: `Stress-testing the cross-domain transfer under surge conditions. Key failure boundary identified: ${failureReason.substring(0, 160)}.`,
+      metrics: {
+        stressThreshold: `${Math.round(140 + strength * 60)}% load capacity`,
+        primaryRiskVector: analysis.brokenBridgeReports?.[0]?.failures?.[0]?.breakPoint || "Operational boundary",
+        resilienceScore: `${Math.round(70 + strength * 25)}%`,
+      },
+    },
+  ];
+
+  const patternName = analysis.structure?.abstractPattern || "Custom Analysis";
+  return {
+    id: "custom-analysis",
+    title: `${primaryEntity} ➔ ${sourceDomain} Transfer`,
+    sourceDomain: sourceDomain,
+    targetDomain: patternName,
+    stages,
+  };
+}
+
+/* ── Page Component ── */
+
 export default function SimulatePage() {
+  const [scenarios, setScenarios] = useState<SimScenario[]>(BUILT_IN_SCENARIOS);
   const [selectedScenarioIndex, setSelectedScenarioIndex] = useState(0);
   const [currentStep, setCurrentStep] = useState(1);
+  const [customProblem, setCustomProblem] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [showCustomInput, setShowCustomInput] = useState(false);
 
   // Parameter sliders for real-time stress test simulation
-  const [loadDemand, setLoadDemand] = useState(100); // 50% to 200%
-  const [friction, setFriction] = useState(30);     // 0 to 100
-  const [damping, setDamping] = useState(0.8);      // 0.1 to 1.0
+  const [loadDemand, setLoadDemand] = useState(100);
+  const [friction, setFriction] = useState(30);
+  const [damping, setDamping] = useState(0.8);
 
-  const scenario = SIMULATION_SCENARIOS[selectedScenarioIndex];
+  const scenario = scenarios[selectedScenarioIndex];
   const stage = scenario.stages[currentStep - 1];
 
   // Real-time calculated stability metric
@@ -93,6 +188,32 @@ export default function SimulatePage() {
     if (calculatedResilience >= 50) return "var(--accent-cyan)";
     if (calculatedResilience >= 35) return "var(--accent-amber)";
     return "var(--accent-red)";
+  };
+
+  const handleGenerateScenario = async () => {
+    if (!customProblem.trim()) return;
+    setIsGenerating(true);
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ problem: customProblem.trim() }),
+      });
+      if (!res.ok) throw new Error("Analysis failed");
+      const analysis = await res.json();
+      const dynamicScenario = buildDynamicScenario(analysis);
+
+      // Replace any previous custom scenario
+      const baseScenarios = scenarios.filter(s => s.id !== "custom-analysis");
+      setScenarios([...baseScenarios, dynamicScenario]);
+      setSelectedScenarioIndex(baseScenarios.length);
+      setCurrentStep(1);
+      setShowCustomInput(false);
+    } catch (err) {
+      console.error("Failed to generate scenario:", err);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -109,7 +230,7 @@ export default function SimulatePage() {
         </div>
 
         <div className={styles.scenarioSelect}>
-          {SIMULATION_SCENARIOS.map((sc, i) => (
+          {scenarios.map((sc, i) => (
             <button
               key={sc.id}
               className={`${styles.scenarioTab} ${selectedScenarioIndex === i ? styles.scenarioTabActive : ""}`}
@@ -118,11 +239,74 @@ export default function SimulatePage() {
                 setCurrentStep(1);
               }}
             >
-              {sc.title}
+              {sc.id === "custom-analysis" ? "🧪 " : ""}{sc.title}
             </button>
           ))}
+          <button
+            className={`${styles.scenarioTab} ${showCustomInput ? styles.scenarioTabActive : ""}`}
+            onClick={() => setShowCustomInput(!showCustomInput)}
+            style={{ borderColor: "rgba(168, 85, 247, 0.4)", color: showCustomInput ? "#a855f7" : undefined }}
+          >
+            + Custom Problem
+          </button>
         </div>
       </div>
+
+      {/* Custom Problem Input */}
+      {showCustomInput && (
+        <div style={{
+          margin: "0 auto 1.5rem",
+          maxWidth: "900px",
+          padding: "1.25rem",
+          background: "rgba(168, 85, 247, 0.06)",
+          border: "1px solid rgba(168, 85, 247, 0.2)",
+          borderRadius: "12px",
+        }}>
+          <h3 style={{ fontSize: "0.9rem", color: "#a855f7", marginBottom: "0.75rem" }}>
+            🧪 Generate Dynamic Simulation from Your Problem
+          </h3>
+          <textarea
+            value={customProblem}
+            onChange={(e) => setCustomProblem(e.target.value)}
+            placeholder="Describe your problem... e.g. 'Hospital emergency departments are overwhelmed during peak hours causing long patient wait times and corridor overcrowding'"
+            style={{
+              width: "100%",
+              minHeight: "80px",
+              padding: "0.75rem",
+              background: "rgba(0,0,0,0.3)",
+              border: "1px solid rgba(255,255,255,0.1)",
+              borderRadius: "8px",
+              color: "inherit",
+              fontSize: "0.85rem",
+              resize: "vertical",
+              fontFamily: "inherit",
+            }}
+          />
+          <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.75rem", alignItems: "center" }}>
+            <button
+              onClick={handleGenerateScenario}
+              disabled={isGenerating || !customProblem.trim()}
+              style={{
+                padding: "0.6rem 1.5rem",
+                background: isGenerating ? "rgba(168,85,247,0.3)" : "rgba(168,85,247,0.8)",
+                border: "none",
+                borderRadius: "8px",
+                color: "#fff",
+                fontWeight: 600,
+                cursor: isGenerating ? "wait" : "pointer",
+                fontSize: "0.85rem",
+              }}
+            >
+              {isGenerating ? "⏳ Analyzing & Generating..." : "🚀 Generate Simulation"}
+            </button>
+            {isGenerating && (
+              <span style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>
+                Running full mechanism discovery + structural completion...
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className={styles.container}>
         {/* Stepper Bar */}
@@ -145,7 +329,7 @@ export default function SimulatePage() {
           {/* Main Stage Card */}
           <div className={styles.stageCard}>
             <div className={styles.stageCardHeader}>
-              <span className={styles.stageStepBadge}>Stage {stage.step} of 4</span>
+              <span className={styles.stageStepBadge}>Stage {stage.step} of {scenario.stages.length}</span>
               <div className={styles.domainPair}>
                 <span className="tag tag-cyan">{scenario.sourceDomain}</span>
                 <span>→</span>

@@ -229,8 +229,8 @@ async function bulkHarvest() {
     `);
 
     // Sync Stats
-    const totalCount = db.prepare("SELECT COUNT(*) as c FROM case_studies").get().c;
-    const analogyCount = db.prepare("SELECT COUNT(*) as c FROM cross_domain_analogies").get().c;
+    const totalCount = (db.prepare("SELECT COUNT(*) as c FROM case_studies").get() as any).c;
+    const analogyCount = (db.prepare("SELECT COUNT(*) as c FROM cross_domain_analogies").get() as any).c;
 
     const domainRows = db.prepare("SELECT domain, COUNT(*) as count FROM case_studies GROUP BY domain ORDER BY count DESC").all();
     const domainCounts: Record<string, number> = {};

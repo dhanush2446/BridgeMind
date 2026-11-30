@@ -24,7 +24,7 @@ export default function NavBar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [showV2Portal, setShowV2Portal] = useState(false);
-  const [showV2InNav, setShowV2InNav] = useState(false);
+  const [showV2InNav, setShowV2InNav] = useState(true);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,13 +34,11 @@ export default function NavBar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Check saved preference or URL query param for V2 nav visibility
+  // V2 features unlocked by default; force-enable on this version
   useEffect(() => {
-    const saved = localStorage.getItem("bridgemind_v2_unlocked");
-    const searchParams = new URLSearchParams(window.location.search);
-    if (saved === "true" || searchParams.get("v2") === "true") {
-      setShowV2InNav(true);
-    }
+    // Always ensure V2 is unlocked in this version
+    localStorage.setItem("bridgemind_v2_unlocked", "true");
+    setShowV2InNav(true);
   }, []);
 
   // Keyboard shortcut listener: Ctrl+Shift+K or Alt+S or Shift+?

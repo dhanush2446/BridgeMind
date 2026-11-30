@@ -1,7 +1,1715 @@
 {
-  "updatedAt": "2026-10-09T12:23:50.687Z",
-  "analogiesCount": 68,
+  "updatedAt": "2026-11-28T08:50:18.752Z",
+  "analogiesCount": 97,
   "analogies": [
+    {
+      "id": "analogy-a-hospital-has-long-emergency-18748",
+      "analogyName": "Mechanical Engineering → Healthcare: Design of Mechanically Compliant Membran",
+      "sourceDomain": "Mechanical Engineering",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+      "targetSystem": "A hospital has long emergency-room waiting times during peak hours. Patients arr",
+      "overallStrength": 0.4552,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2609.40354v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "signal",
+          "targetNode": "Patients arrive unpredictably, triage",
+          "strength": 0.6233,
+          "reason": "In Mechanical Engineering, \"signal\" serves as the entity mechanism — structurally identical to \"Patients arrive unpredictably, triage\" in your system. Specifically: \"85% retention of its small-signal phase responsivity through a full $2π$ reflected-phase shift...\""
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Delays cascade through",
+          "strength": 0.3833,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Delays cascade through\" in your problem play analogous structural roles: both act as throughput limiters. "
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Delays cascade through the system",
+          "strength": 0.3833,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Delays cascade through the system\" in your problem play analogous structural roles: both act as regulatory loops. "
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade",
+          "strength": 0.3833,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade\" in your problem play analogous structural roles: both act as causal chains. "
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "Mechanical Engineering Operational Assumptions",
+          "reason": "Mechanical Engineering assumes deterministic operational boundaries that may not translate directly to Healthcare.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "Cross-Domain Mechanism Transfer Blueprint (Mechanical Engineering ➔ Healthcare):\n\n1. Underlying Scientific Principle:\n   Among reported mechanical resonators compared under a common direct-reflection protocol, this trampoline is an outlier, combining high compliance, practical optical accessibility, and 99.85% retention of its small-signal.\n\n2. Concrete Operational Architecture for Healthcare:\n   Transplant this mechanism to govern Patients arrive unpredictably, triage, Delays cascade through, Delays cascade through the system. Specifically, replace static thresholding with the predictive regulation model proven in Mechanical Engineering:\n   • Treat Patients arrive unpredictably, triage as the dynamic state variable.\n   • Apply Mechanical Engineering's coordination logic to redistribute peak loads before Delays cascade through occurs.\n   • Calibrate the control response to respect capacity limits.\n\n3. Scale & Invariant Translation:\n   While Mechanical Engineering operates on its own physical/computational units, the structural topology is invariant. Translate the control parameters to your system's operational metrics while maintaining the feedback damping ratios validated in the paper.\n\n4. Inventive Advantage:\n   Standard Healthcare solutions fail because they attempt brute-force expansion (e.g. adding more physical resources). By implementing Mechanical Engineering's Uncertain Arrivals with Priority Queuing mechanism, you resolve the bottleneck structurally at a fraction of the operational cost."
+      ],
+      "createdAt": "2026-11-28 08:50:18"
+    },
+    {
+      "id": "analogy-a-hospital-has-long-emergency-18553",
+      "analogyName": "Marine Hydrodynamics → Healthcare: Does High Signal-to-Noise Ratio Identify",
+      "sourceDomain": "Marine Hydrodynamics",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Does High Signal-to-Noise Ratio Identify Better Training Data for Seismic Deep Learning?",
+      "targetSystem": "A hospital has long emergency-room waiting times during peak hours. Patients arr",
+      "overallStrength": 0.4506,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Does High Signal-to-Noise Ratio Identify Better Training Data for Seismic Deep Learning?",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2609.37463v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "signal",
+          "targetNode": "Patients arrive unpredictably, triage",
+          "strength": 0.525,
+          "reason": "In Marine Hydrodynamics, \"signal\" serves as the entity mechanism — structurally identical to \"Patients arrive unpredictably, triage\" in your system. Specifically: \"Does High Signal-to-Noise Ratio Identify Better Training Data for Seismic Deep Learning...\""
+        },
+        {
+          "sourceNode": "control",
+          "targetNode": "Delays cascade through the system",
+          "strength": 0.42,
+          "reason": "\"control\" in Marine Hydrodynamics and \"Delays cascade through the system\" in your problem play analogous structural roles: both act as regulatory loops. Context: \"Phase-picking screening gave no consistent unfiltered-test benefit under fine-tuning or random initialization, including...\""
+        },
+        {
+          "sourceNode": "physics.geo-ph",
+          "targetNode": "Delays cascade through",
+          "strength": 0.3,
+          "reason": "\"physics.geo-ph\" in Marine Hydrodynamics and \"Delays cascade through\" in your problem play analogous structural roles: both act as throughput limiters. "
+        },
+        {
+          "sourceNode": "physics.geo-ph",
+          "targetNode": "Cascade",
+          "strength": 0.3,
+          "reason": "\"physics.geo-ph\" in Marine Hydrodynamics and \"Cascade\" in your problem play analogous structural roles: both act as causal chains. "
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "physics.geo-ph",
+          "reason": "\"physics.geo-ph\" in Marine Hydrodynamics and \"Delays cascade through\" in your problem serve structurally different functions despite surface similarity. The Marine Hydrodynamics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "physics.geo-ph",
+          "reason": "\"physics.geo-ph\" in Marine Hydrodynamics and \"Cascade\" in your problem serve structurally different functions despite surface similarity. The Marine Hydrodynamics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "Cross-Domain Mechanism Transfer Blueprint (Marine Hydrodynamics ➔ Healthcare):\n\n1. Underlying Scientific Principle:\n   Full-available and strict-SNR training then had similar mean errors, 0.0405 and 0.0406 km s$^{-1}$, with mixed seed-paired ordering; strict training retained a 9.9% advantage on the SNR-selected test. In two-day monitori.\n\n2. Concrete Operational Architecture for Healthcare:\n   Transplant this mechanism to govern Patients arrive unpredictably, triage, Delays cascade through, Delays cascade through the system. Specifically, replace static thresholding with the predictive regulation model proven in Marine Hydrodynamics:\n   • Treat Patients arrive unpredictably, triage as the dynamic state variable.\n   • Apply Marine Hydrodynamics's coordination logic to redistribute peak loads before Delays cascade through occurs.\n   • Calibrate the control response to respect capacity limits.\n\n3. Scale & Invariant Translation:\n   While Marine Hydrodynamics operates on its own physical/computational units, the structural topology is invariant. Translate the control parameters to your system's operational metrics while maintaining the feedback damping ratios validated in the paper.\n\n4. Inventive Advantage:\n   Standard Healthcare solutions fail because they attempt brute-force expansion (e.g. adding more physical resources). By implementing Marine Hydrodynamics's Uncertain Arrivals with Priority Queuing mechanism, you resolve the bottleneck structurally at a fraction of the operational cost."
+      ],
+      "createdAt": "2026-11-28 08:50:18"
+    },
+    {
+      "id": "analogy-how-can-we-slow-the-spread-of-03321",
+      "analogyName": "Healthcare → General: SEIRD model in heterogenous populations:",
+      "sourceDomain": "Healthcare",
+      "targetDomain": "General",
+      "sourceSystem": "SEIRD model in heterogenous populations: The role of commuting and social inequalities in the COVID-19 dynamics",
+      "targetSystem": "How can we slow the spread of misinformation on social platforms without censori",
+      "overallStrength": 0.5959,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "SEIRD model in heterogenous populations: The role of commuting and social inequalities in the COVID-19 dynamics",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2008.06718v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "social",
+          "targetNode": "Misinformation on social platforms",
+          "strength": 0.5557,
+          "reason": "In Healthcare, \"social\" serves as the entity mechanism — structurally identical to \"Misinformation on social platforms\" in your system. Both govern the same abstract constraint under variable demand."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "Healthcare Operational Assumptions",
+          "reason": "Healthcare assumes deterministic operational boundaries that may not translate directly to General.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "Cross-Domain Mechanism Transfer Blueprint (Healthcare ➔ General):\n\n1. Underlying Scientific Principle:\n   We calculate the basic reproductive number $R_0$ with the next generation approach and analyze the sensitivity of $R_0$ with respect to the parameters. Furthermore, we run numerical simulations considering a population d.\n\n2. Concrete Operational Architecture for General:\n   Transplant this mechanism to govern Misinformation on social platforms. Specifically, replace static thresholding with the predictive regulation model proven in Healthcare:\n   • Treat Misinformation on social platforms as the dynamic state variable.\n   • Apply Healthcare's coordination logic to redistribute peak loads before system bottleneck occurs.\n   • Calibrate the control response to respect capacity limits.\n\n3. Scale & Invariant Translation:\n   While Healthcare operates on its own physical/computational units, the structural topology is invariant. Translate the control parameters to your system's operational metrics while maintaining the feedback damping ratios validated in the paper.\n\n4. Inventive Advantage:\n   Standard General solutions fail because they attempt brute-force expansion (e.g. adding more physical resources). By implementing Healthcare's Rapid Spread Through Connected Population mechanism, you resolve the bottleneck structurally at a fraction of the operational cost."
+      ],
+      "createdAt": "2026-11-28 08:50:03"
+    },
+    {
+      "id": "analogy-how-can-we-slow-the-spread-of-03149",
+      "analogyName": "Computer Science → General: LoRa Symbol Error Rate Under Non-Chip- a",
+      "sourceDomain": "Computer Science",
+      "targetDomain": "General",
+      "sourceSystem": "LoRa Symbol Error Rate Under Non-Chip- and Non-Phase-Aligned Interference",
+      "targetSystem": "How can we slow the spread of misinformation on social platforms without censori",
+      "overallStrength": 0.5909,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "LoRa Symbol Error Rate Under Non-Chip- and Non-Phase-Aligned Interference",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/1905.00439v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "user",
+          "targetNode": "Misinformation on social platforms",
+          "strength": 0.7933,
+          "reason": "In Computer Science, \"user\" serves as the entity mechanism — structurally identical to \"Misinformation on social platforms\" in your system. Specifically: \"LoRa Symbol Error Rate Under Non-Chip- and Non-Phase-Aligned Interference In this work, we examine the performance of th...\""
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "Computer Science Operational Assumptions",
+          "reason": "Networking protocols assume digital packets can be dropped, paused (backoff), or duplicated at near-zero energy cost. In General, physical entities cannot be dropped or delayed without severe real-world repercussions.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "Cross-Domain Mechanism Transfer Blueprint (Computer Science ➔ General):\n\n1. Underlying Scientific Principle:\n   We show that the existing interference model overestimates the effect of interference on the error rate. Moreover, we derive a low-complexity approximate formula that can significantly reduce the complexity of computing .\n\n2. Concrete Operational Architecture for General:\n   Transplant this mechanism to govern Misinformation on social platforms. Specifically, replace static thresholding with the predictive regulation model proven in Computer Science:\n   • Treat Misinformation on social platforms as the dynamic state variable.\n   • Apply Computer Science's coordination logic to redistribute peak loads before system bottleneck occurs.\n   • Calibrate the control response to respect capacity limits.\n\n3. Scale & Invariant Translation:\n   While Computer Science operates on its own physical/computational units, the structural topology is invariant. Translate the control parameters to your system's operational metrics while maintaining the feedback damping ratios validated in the paper.\n\n4. Inventive Advantage:\n   Standard General solutions fail because they attempt brute-force expansion (e.g. adding more physical resources). By implementing Computer Science's Rapid Spread Through Connected Population mechanism, you resolve the bottleneck structurally at a fraction of the operational cost."
+      ],
+      "createdAt": "2026-11-28 08:50:03"
+    },
+    {
+      "id": "analogy-lithium-ion-battery-degradatio-08530",
+      "analogyName": "Neuroscience → Energy Systems: A novel differential shape memory alloy ",
+      "sourceDomain": "Neuroscience",
+      "targetDomain": "Energy Systems",
+      "sourceSystem": "A novel differential shape memory alloy actuator for position control",
+      "targetSystem": "Lithium-ion battery degradation accelerates under rapid charging cycles due to d",
+      "overallStrength": 0.393,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "A novel differential shape memory alloy actuator for position control",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1017/s0263574700018853"
+      },
+      "mappings": [
+        {
+          "sourceNode": "loop",
+          "targetNode": "Charging cycles due to dendrite",
+          "strength": 0.79,
+          "reason": "In Neuroscience, \"loop\" serves as the feedback mechanism — structurally identical to \"Charging cycles due to dendrite\" in your system. Specifically: \"Experimental results are presented which show an improvement in actuator response time, as well as closed-loop bandwidth...\""
+        },
+        {
+          "sourceNode": "shape",
+          "targetNode": "Runaway risk",
+          "strength": 0.55,
+          "reason": "In Neuroscience, \"shape\" serves as the risk mechanism — structurally identical to \"Runaway risk\" in your system. Both govern the same abstract constraint under variable demand."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "Neuroscience Operational Assumptions",
+          "reason": "Neuroscience assumes deterministic operational boundaries that may not translate directly to Energy Systems.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "Cross-Domain Mechanism Transfer Blueprint (Neuroscience ➔ Energy Systems):\n\n1. Underlying Scientific Principle:\n   Experimental results are presented which show an improvement in actuator response time, as well as closed-loop bandwidth. The design of the mechanism gives enhanced performance, without the increased power consumption as.\n\n2. Concrete Operational Architecture for Energy Systems:\n   Transplant this mechanism to govern Charging cycles due to dendrite, Runaway risk. Specifically, replace static thresholding with the predictive regulation model proven in Neuroscience:\n   • Treat Charging cycles due to dendrite as the dynamic state variable.\n   • Apply Neuroscience's coordination logic to redistribute peak loads before system bottleneck occurs.\n   • Calibrate the control response to respect capacity limits.\n\n3. Scale & Invariant Translation:\n   While Neuroscience operates on its own physical/computational units, the structural topology is invariant. Translate the control parameters to your system's operational metrics while maintaining the feedback damping ratios validated in the paper.\n\n4. Inventive Advantage:\n   Standard Energy Systems solutions fail because they attempt brute-force expansion (e.g. adding more physical resources). By implementing Neuroscience's Distributed Flow Under Variable Demand mechanism, you resolve the bottleneck structurally at a fraction of the operational cost."
+      ],
+      "createdAt": "2026-11-28 08:13:28"
+    },
+    {
+      "id": "analogy-hospital-emergency-departments-70730",
+      "analogyName": "Psychology & Cognitive Science → Healthcare: Flow state characteristics and performan",
+      "sourceDomain": "Psychology & Cognitive Science",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Flow state characteristics and performance optimization",
+      "targetSystem": "Hospital emergency departments are overwhelmed during peak hours causing long pa",
+      "overallStrength": 0.3182,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Flow state characteristics and performance optimization",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1007/978-94-017-9088-8_15"
+      },
+      "mappings": [
+        {
+          "sourceNode": "performance",
+          "targetNode": "Reduced quality of care",
+          "strength": 0.3024,
+          "reason": "\"performance\" in Psychology & Cognitive Science and \"Reduced quality of care\" in your problem play analogous structural roles: both act as optimization targets. Context: \"Flow state characteristics and performance optimization Peak performance requires the flow state but triggering conditio...\""
+        },
+        {
+          "sourceNode": "flow-state",
+          "targetNode": "Long patient wait times",
+          "strength": 0.0549,
+          "reason": "Weak but intriguing parallel: \"flow-state\" (Psychology & Cognitive Science) and \"Long patient wait times\" (your domain) both exist at the boundary of entity dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "flow-state",
+          "targetNode": "Overwhelmed during peak hours",
+          "strength": 0.0549,
+          "reason": "Weak but intriguing parallel: \"flow-state\" (Psychology & Cognitive Science) and \"Overwhelmed during peak hours\" (your domain) both exist at the boundary of bottleneck dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "performance",
+          "reason": "\"performance\" in Psychology & Cognitive Science and \"Reduced quality of care\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "flow-state",
+          "reason": "\"flow-state\" in Psychology & Cognitive Science and \"Long patient wait times\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "flow-state",
+          "reason": "\"flow-state\" in Psychology & Cognitive Science and \"Overwhelmed during peak hours\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "Cross-Domain Mechanism Transfer Blueprint (Psychology & Cognitive Science ➔ Healthcare):\n\n1. Underlying Scientific Principle:\n   Challenge-skill balance at 104% of current ability with clear goals and immediate feedback reliably induces flow in 78% of trials..\n\n2. Concrete Operational Architecture for Healthcare:\n   Transplant this mechanism to govern Long patient wait times, Reduced quality of care, Overwhelmed during peak hours. Specifically, replace static thresholding with the predictive regulation model proven in Psychology & Cognitive Science:\n   • Treat Long patient wait times as the dynamic state variable.\n   • Apply Psychology & Cognitive Science's coordination logic to redistribute peak loads before Overwhelmed during peak hours occurs.\n   • Calibrate the control response to respect capacity limits.\n\n3. Scale & Invariant Translation:\n   While Psychology & Cognitive Science operates on its own physical/computational units, the structural topology is invariant. Translate the control parameters to your system's operational metrics while maintaining the feedback damping ratios validated in the paper.\n\n4. Inventive Advantage:\n   Standard Healthcare solutions fail because they attempt brute-force expansion (e.g. adding more physical resources). By implementing Psychology & Cognitive Science's Impedance Matching & Peak Load Buffering mechanism, you resolve the bottleneck structurally at a fraction of the operational cost."
+      ],
+      "createdAt": "2026-11-28 08:12:50"
+    },
+    {
+      "id": "analogy-hospital-emergency-departments-74107",
+      "analogyName": "Psychology & Cognitive Science → Healthcare: Flow state characteristics and performan",
+      "sourceDomain": "Psychology & Cognitive Science",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Flow state characteristics and performance optimization",
+      "targetSystem": "Hospital emergency departments are overwhelmed during peak hours causing long pa",
+      "overallStrength": 0.3182,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Flow state characteristics and performance optimization",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1007/978-94-017-9088-8_15"
+      },
+      "mappings": [
+        {
+          "sourceNode": "performance",
+          "targetNode": "And reduced quality of",
+          "strength": 0.3024,
+          "reason": "\"performance\" in Psychology & Cognitive Science and \"And reduced quality of\" in your problem play analogous structural roles: both act as optimization targets. Context: \"Flow state characteristics and performance optimization Peak performance requires the flow state but triggering conditio...\""
+        },
+        {
+          "sourceNode": "flow-state",
+          "targetNode": "Long patient wait times",
+          "strength": 0.0549,
+          "reason": "Weak but intriguing parallel: \"flow-state\" (Psychology & Cognitive Science) and \"Long patient wait times\" (your domain) both exist at the boundary of entity dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "flow-state",
+          "targetNode": "Are overwhelmed during peak",
+          "strength": 0.0549,
+          "reason": "Weak but intriguing parallel: \"flow-state\" (Psychology & Cognitive Science) and \"Are overwhelmed during peak\" (your domain) both exist at the boundary of bottleneck dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "performance",
+          "reason": "\"performance\" in Psychology & Cognitive Science and \"And reduced quality of\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "flow-state",
+          "reason": "\"flow-state\" in Psychology & Cognitive Science and \"Long patient wait times\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "flow-state",
+          "reason": "\"flow-state\" in Psychology & Cognitive Science and \"Are overwhelmed during peak\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "Cross-Domain Mechanism Transfer Blueprint (Psychology & Cognitive Science ➔ Healthcare):\n\n1. Underlying Scientific Principle:\n   Challenge-skill balance at 104% of current ability with clear goals and immediate feedback reliably induces flow in 78% of trials..\n\n2. Concrete Operational Architecture for Healthcare:\n   Transplant this mechanism to govern Long patient wait times, And reduced quality of, Are overwhelmed during peak. Specifically, replace static thresholding with the predictive regulation model proven in Psychology & Cognitive Science:\n   • Treat Long patient wait times as the dynamic state variable.\n   • Apply Psychology & Cognitive Science's coordination logic to redistribute peak loads before Are overwhelmed during peak occurs.\n   • Calibrate the control response to respect capacity limits.\n\n3. Scale & Invariant Translation:\n   While Psychology & Cognitive Science operates on its own physical/computational units, the structural topology is invariant. Translate the control parameters to your system's operational metrics while maintaining the feedback damping ratios validated in the paper.\n\n4. Inventive Advantage:\n   Standard Healthcare solutions fail because they attempt brute-force expansion (e.g. adding more physical resources). By implementing Psychology & Cognitive Science's Impedance Matching & Peak Load Buffering mechanism, you resolve the bottleneck structurally at a fraction of the operational cost."
+      ],
+      "createdAt": "2026-11-28 08:11:14"
+    },
+    {
+      "id": "analogy-how-can-we-cool-a-large-data-c-05390",
+      "analogyName": "Space & Planetary Science → Energy Systems: In-situ resource utilization for lunar b",
+      "sourceDomain": "Space & Planetary Science",
+      "targetDomain": "Energy Systems",
+      "sourceSystem": "In-situ resource utilization for lunar base construction",
+      "targetSystem": "How can we cool a large data center more efficiently? Current HVAC systems consu",
+      "overallStrength": 0.4555,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "In-situ resource utilization for lunar base construction",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1016/j.actaastro.2019.01.010"
+      },
+      "mappings": [
+        {
+          "sourceNode": "isru",
+          "targetNode": "Current Flow",
+          "strength": 0.5565,
+          "reason": "In Space & Planetary Science, \"isru\" serves as the flow mechanism — structurally identical to \"Current Flow\" in your system. Both govern the same abstract constraint under variable demand."
+        },
+        {
+          "sourceNode": "energy",
+          "targetNode": "Energy",
+          "strength": 0.2667,
+          "reason": "\"energy\" in Space & Planetary Science and \"Energy\" in your problem play analogous structural roles: both act as system actors. Context: \"Sintering lunar regolith using concentrated solar energy produces building blocks with compressive strength of 20 MPa...\""
+        },
+        {
+          "sourceNode": "isru",
+          "targetNode": "Large (Constraint Factor)",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"isru\" (Space & Planetary Science) and \"Large (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "isru",
+          "targetNode": "Data (Goal Factor)",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"isru\" (Space & Planetary Science) and \"Data (Goal Factor)\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "energy",
+          "reason": "\"energy\" in Space & Planetary Science and \"Energy\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "isru",
+          "reason": "\"isru\" in Space & Planetary Science and \"Large (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "isru",
+          "reason": "\"isru\" in Space & Planetary Science and \"Data (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Space & Planetary Science:\n\n1. WHAT Space & Planetary Science does: Sintering lunar regolith using concentrated solar energy produces building blocks with compressive strength of 20 MPa.\n\n2. WHY it applies to you: Your problem involves Energy, Large (Constraint Factor), Data (Goal Factor), which structurally play the same roles as the components in the Space & Planetary Science system. Both follow the \"Complex System Dynamics & Optimization\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Energy → Space & Planetary Science's primary variable\n   b) Apply the Space & Planetary Science solution's core mechanism (Sintering lunar regolith using concentrated solar energy pro...) to your constraint space\n   c) Adjust parameters: Space & Planetary Science operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Space & Planetary Science's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 16:36:45"
+    },
+    {
+      "id": "analogy-how-can-we-cool-a-large-data-c-05035",
+      "analogyName": "Climate & Environmental Science → Energy Systems: Integrated assessment models for climate",
+      "sourceDomain": "Climate & Environmental Science",
+      "targetDomain": "Energy Systems",
+      "sourceSystem": "Integrated assessment models for climate policy cost-benefit analysis",
+      "targetSystem": "How can we cool a large data center more efficiently? Current HVAC systems consu",
+      "overallStrength": 0.4506,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Integrated assessment models for climate policy cost-benefit analysis",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1073/pnas.1609244114"
+      },
+      "mappings": [
+        {
+          "sourceNode": "integrated-assessment",
+          "targetNode": "Energy",
+          "strength": 0.55,
+          "reason": "In Climate & Environmental Science, \"integrated-assessment\" serves as the entity mechanism — structurally identical to \"Energy\" in your system. Both govern the same abstract constraint under variable demand."
+        },
+        {
+          "sourceNode": "integrated-assessment",
+          "targetNode": "Efficiently (Bottleneck Factor)",
+          "strength": 0.3,
+          "reason": "\"integrated-assessment\" in Climate & Environmental Science and \"Efficiently (Bottleneck Factor)\" in your problem play analogous structural roles: both act as throughput limiters. "
+        },
+        {
+          "sourceNode": "target",
+          "targetNode": "Data (Goal Factor)",
+          "strength": 0.17,
+          "reason": "Weak but intriguing parallel: \"target\" (Climate & Environmental Science) and \"Data (Goal Factor)\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "integrated-assessment",
+          "targetNode": "Large (Constraint Factor)",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"integrated-assessment\" (Climate & Environmental Science) and \"Large (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "integrated-assessment",
+          "reason": "\"integrated-assessment\" in Climate & Environmental Science and \"Efficiently (Bottleneck Factor)\" in your problem serve structurally different functions despite surface similarity. The Climate & Environmental Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "target",
+          "reason": "\"target\" in Climate & Environmental Science and \"Data (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Climate & Environmental Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "integrated-assessment",
+          "reason": "\"integrated-assessment\" in Climate & Environmental Science and \"Large (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Climate & Environmental Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Climate & Environmental Science:\n\n1. WHAT Climate & Environmental Science does: DICE model with fat-tailed damage function shows optimal carbon price of $45/tonne rising 3% annually for 2°C target.\n\n2. WHY it applies to you: Your problem involves Energy, Large (Constraint Factor), Data (Goal Factor), which structurally play the same roles as the components in the Climate & Environmental Science system. Both follow the \"Complex System Dynamics & Optimization\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Energy → Climate & Environmental Science's primary variable\n   b) Apply the Climate & Environmental Science solution's core mechanism (DICE model with fat-tailed damage function shows optimal car...) to your constraint space\n   c) Adjust parameters: Climate & Environmental Science operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Climate & Environmental Science's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 16:36:45"
+    },
+    {
+      "id": "analogy-a-hospital-has-long-emergency-86679",
+      "analogyName": "Mechanical Engineering → Healthcare: Design of Mechanically Compliant Membran",
+      "sourceDomain": "Mechanical Engineering",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+      "targetSystem": "A hospital has long emergency-room waiting times during peak hours. Patients arr",
+      "overallStrength": 0.4552,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2609.40354v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade Coupling",
+          "strength": 0.3833,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Coupling\" in your problem play analogous structural roles: both act as causal chains. "
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade Loop",
+          "strength": 0.3,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Loop\" in your problem play analogous structural roles: both act as regulatory loops. "
+        },
+        {
+          "sourceNode": "signal",
+          "targetNode": "Hospital (Entity Factor)",
+          "strength": 0.29,
+          "reason": "\"signal\" in Mechanical Engineering and \"Hospital (Entity Factor)\" in your problem play analogous structural roles: both act as system actors. Context: \"85% retention of its small-signal phase responsivity through a full $2π$ reflected-phase shift...\""
+        },
+        {
+          "sourceNode": "pressure",
+          "targetNode": "Emergency (Constraint Factor)",
+          "strength": 0.155,
+          "reason": "Weak but intriguing parallel: \"pressure\" (Mechanical Engineering) and \"Emergency (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "physics.optics",
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Loop\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "signal",
+          "reason": "\"signal\" in Mechanical Engineering and \"Hospital (Entity Factor)\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "pressure",
+          "reason": "\"pressure\" in Mechanical Engineering and \"Emergency (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Mechanical Engineering:\n\n1. WHAT Mechanical Engineering does: Among reported mechanical resonators compared under a common direct-reflection protocol, this trampoline is an outlier, combining high compliance, practical optical accessibility, and 99.85% retention\n\n2. WHY it applies to you: Your problem involves Hospital (Entity Factor), Emergency (Constraint Factor), Room (Goal Factor), which structurally play the same roles as the components in the Mechanical Engineering system. Both follow the \"Uncertain Arrivals with Priority Queuing\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Hospital (Entity Factor) → Mechanical Engineering's primary variable\n   b) Apply the Mechanical Engineering solution's core mechanism (Among reported mechanical resonators compared under a common...) to your constraint space\n   c) Adjust parameters: Mechanical Engineering operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Mechanical Engineering's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 16:04:46"
+    },
+    {
+      "id": "analogy-a-hospital-has-long-emergency-86122",
+      "analogyName": "Urban Planning → Healthcare: Multiple Debris Orbital Collision Avoida",
+      "sourceDomain": "Urban Planning",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Multiple Debris Orbital Collision Avoidance",
+      "targetSystem": "A hospital has long emergency-room waiting times during peak hours. Patients arr",
+      "overallStrength": 0.3735,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Multiple Debris Orbital Collision Avoidance",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1109/aero.2019.8742114"
+      },
+      "mappings": [
+        {
+          "sourceNode": "minimize",
+          "targetNode": "Room (Goal Factor)",
+          "strength": 0.4475,
+          "reason": "\"minimize\" in Urban Planning and \"Room (Goal Factor)\" in your problem play analogous structural roles: both act as optimization targets. Context: \"Therefore, mission control centers depend on organizations as joint space operation center to use their supplied informa...\""
+        },
+        {
+          "sourceNode": "control",
+          "targetNode": "Cascade Loop",
+          "strength": 0.37,
+          "reason": "\"control\" in Urban Planning and \"Cascade Loop\" in your problem play analogous structural roles: both act as regulatory loops. Context: \"In such a situation the risk value becomes more and more as these controlled and uncontrolled objects increase...\""
+        },
+        {
+          "sourceNode": "satellite",
+          "targetNode": "Cascade Coupling",
+          "strength": 0.3,
+          "reason": "\"satellite\" in Urban Planning and \"Cascade Coupling\" in your problem play analogous structural roles: both act as causal chains. "
+        },
+        {
+          "sourceNode": "path",
+          "targetNode": "Waiting (Flow Factor)",
+          "strength": 0.2975,
+          "reason": "\"path\" in Urban Planning and \"Waiting (Flow Factor)\" in your problem play analogous structural roles: both act as transport channels. Context: \"Satellite surroundings are represented by artificial field where counterpart objects are represented by repulsive potent...\""
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "satellite",
+          "reason": "\"satellite\" in Urban Planning and \"Cascade Coupling\" in your problem serve structurally different functions despite surface similarity. The Urban Planning mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "path",
+          "reason": "\"path\" in Urban Planning and \"Waiting (Flow Factor)\" in your problem serve structurally different functions despite surface similarity. The Urban Planning mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Urban Planning:\n\n1. WHAT Urban Planning does: Satellite surroundings are represented by artificial field where counterpart objects are represented by repulsive potentials, and future predicted path as an attractive field. Therefore, prospective p\n\n2. WHY it applies to you: Your problem involves Hospital (Entity Factor), Emergency (Constraint Factor), Room (Goal Factor), which structurally play the same roles as the components in the Urban Planning system. Both follow the \"Uncertain Arrivals with Priority Queuing\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Hospital (Entity Factor) → Urban Planning's primary variable\n   b) Apply the Urban Planning solution's core mechanism (Satellite surroundings are represented by artificial field w...) to your constraint space\n   c) Adjust parameters: Urban Planning operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Urban Planning's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 16:04:46"
+    },
+    {
+      "id": "analogy-hospital-emergency-departments-82188",
+      "analogyName": "Transportation & Logistics → Healthcare: Cold chain logistics optimization for ph",
+      "sourceDomain": "Transportation & Logistics",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Cold chain logistics optimization for pharmaceutical distribution",
+      "targetSystem": "Hospital emergency departments are overwhelmed during peak hours causing long pa",
+      "overallStrength": 0.3182,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Cold chain logistics optimization for pharmaceutical distribution",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1016/j.vaccine.2017.10.027"
+      },
+      "mappings": [
+        {
+          "sourceNode": "distribution",
+          "targetNode": "Overwhelmed (Flow Factor)",
+          "strength": 0.1775,
+          "reason": "Weak but intriguing parallel: \"distribution\" (Transportation & Logistics) and \"Overwhelmed (Flow Factor)\" (your domain) both exist at the boundary of flow dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "chain",
+          "targetNode": "Causing (Dependency Factor)",
+          "strength": 0.1775,
+          "reason": "Weak but intriguing parallel: \"chain\" (Transportation & Logistics) and \"Causing (Dependency Factor)\" (your domain) both exist at the boundary of dependency dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "maintain",
+          "targetNode": "Quality Objective",
+          "strength": 0.1748,
+          "reason": "Weak but intriguing parallel: \"maintain\" (Transportation & Logistics) and \"Quality Objective\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "cold-chain",
+          "targetNode": "Hours (Feedback Factor)",
+          "strength": 0.0567,
+          "reason": "Weak but intriguing parallel: \"cold-chain\" (Transportation & Logistics) and \"Hours (Feedback Factor)\" (your domain) both exist at the boundary of feedback dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "distribution",
+          "reason": "\"distribution\" in Transportation & Logistics and \"Overwhelmed (Flow Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "chain",
+          "reason": "\"chain\" in Transportation & Logistics and \"Causing (Dependency Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "maintain",
+          "reason": "\"maintain\" in Transportation & Logistics and \"Quality Objective\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "cold-chain",
+          "reason": "\"cold-chain\" in Transportation & Logistics and \"Hours (Feedback Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on feedback dynamics that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Transportation & Logistics:\n\n1. WHAT Transportation & Logistics does: PCM-insulated containers with IoT temperature monitoring maintain 2-8°C for 120 hours eliminating cold chain failures.\n\n2. WHY it applies to you: Your problem involves Patient, Emergency (Constraint Factor), Quality Objective, which structurally play the same roles as the components in the Transportation & Logistics system. Both follow the \"Impedance Matching & Peak Load Buffering\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Patient → Transportation & Logistics's primary variable\n   b) Apply the Transportation & Logistics solution's core mechanism (PCM-insulated containers with IoT temperature monitoring mai...) to your constraint space\n   c) Adjust parameters: Transportation & Logistics operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Transportation & Logistics's mechanism applied to Healthcare problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 15:59:42"
+    },
+    {
+      "id": "analogy-urban-water-supply-systems-fac-72545",
+      "analogyName": "Biomimicry → Urban Planning: Inspection of Biomimicry Approaches as a",
+      "sourceDomain": "Biomimicry",
+      "targetDomain": "Urban Planning",
+      "sourceSystem": "Inspection of Biomimicry Approaches as an Alternative to Address Climate-Related Energy Building Challenges: A Framework for Application in Panama",
+      "targetSystem": "Urban water supply systems face pipe corrosion that reduces water quality and ca",
+      "overallStrength": 0.4871,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Inspection of Biomimicry Approaches as an Alternative to Address Climate-Related Energy Building Challenges: A Framework for Application in Panama",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.3390/biomimetics5030040"
+      },
+      "mappings": [
+        {
+          "sourceNode": "organism",
+          "targetNode": "Water",
+          "strength": 0.775,
+          "reason": "In Biomimicry, \"organism\" serves as the entity mechanism — structurally identical to \"Water\" in your system. Specifically: \"Such biomimicry-based approaches have been further analyzed and evaluated to propose the incorporation of organism-based...\""
+        },
+        {
+          "sourceNode": "improve",
+          "targetNode": "Quality Objective",
+          "strength": 0.6775,
+          "reason": "In Biomimicry, \"improve\" serves as the goal mechanism — structurally identical to \"Quality Objective\" in your system. Specifically: \"A comprehensive analysis regarding literature related to biomimicry-based approaches destined to improve buildings desig...\""
+        },
+        {
+          "sourceNode": "termite",
+          "targetNode": "Supply Coupling",
+          "strength": 0.55,
+          "reason": "In Biomimicry, \"termite\" serves as the dependency mechanism — structurally identical to \"Supply Coupling\" in your system. Both govern the same abstract constraint under variable demand."
+        },
+        {
+          "sourceNode": "termite",
+          "targetNode": "Water (Constraint Factor)",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"termite\" (Biomimicry) and \"Water (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "termite",
+          "reason": "\"termite\" in Biomimicry and \"Water (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Biomimicry mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Biomimicry:\n\n1. WHAT Biomimicry does: Such biomimicry-based approaches have been further analyzed and evaluated to propose the incorporation of organism-based design for three of the most climate types found in Panama. Consequently, a SWO\n\n2. WHY it applies to you: Your problem involves Water, Water (Constraint Factor), Quality Objective, which structurally play the same roles as the components in the Biomimicry system. Both follow the \"Complex System Dynamics & Optimization\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Water → Biomimicry's primary variable\n   b) Apply the Biomimicry solution's core mechanism (Such biomimicry-based approaches have been further analyzed ...) to your constraint space\n   c) Adjust parameters: Biomimicry operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Biomimicry's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 15:52:52"
+    },
+    {
+      "id": "analogy-hospital-emergency-departments-90947",
+      "analogyName": "Transportation & Logistics → Healthcare: Cold chain logistics optimization for ph",
+      "sourceDomain": "Transportation & Logistics",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Cold chain logistics optimization for pharmaceutical distribution",
+      "targetSystem": "Hospital emergency departments are overwhelmed during peak hours causing long pa",
+      "overallStrength": 0.3182,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Cold chain logistics optimization for pharmaceutical distribution",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1016/j.vaccine.2017.10.027"
+      },
+      "mappings": [
+        {
+          "sourceNode": "distribution",
+          "targetNode": "Overwhelmed (Flow Factor)",
+          "strength": 0.1775,
+          "reason": "Weak but intriguing parallel: \"distribution\" (Transportation & Logistics) and \"Overwhelmed (Flow Factor)\" (your domain) both exist at the boundary of flow dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "chain",
+          "targetNode": "Causing (Dependency Factor)",
+          "strength": 0.1775,
+          "reason": "Weak but intriguing parallel: \"chain\" (Transportation & Logistics) and \"Causing (Dependency Factor)\" (your domain) both exist at the boundary of dependency dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "maintain",
+          "targetNode": "Quality Objective",
+          "strength": 0.1748,
+          "reason": "Weak but intriguing parallel: \"maintain\" (Transportation & Logistics) and \"Quality Objective\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "cold-chain",
+          "targetNode": "Hours (Feedback Factor)",
+          "strength": 0.0567,
+          "reason": "Weak but intriguing parallel: \"cold-chain\" (Transportation & Logistics) and \"Hours (Feedback Factor)\" (your domain) both exist at the boundary of feedback dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "distribution",
+          "reason": "\"distribution\" in Transportation & Logistics and \"Overwhelmed (Flow Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "chain",
+          "reason": "\"chain\" in Transportation & Logistics and \"Causing (Dependency Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "maintain",
+          "reason": "\"maintain\" in Transportation & Logistics and \"Quality Objective\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "cold-chain",
+          "reason": "\"cold-chain\" in Transportation & Logistics and \"Hours (Feedback Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on feedback dynamics that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Transportation & Logistics:\n\n1. WHAT Transportation & Logistics does: PCM-insulated containers with IoT temperature monitoring maintain 2-8°C for 120 hours eliminating cold chain failures.\n\n2. WHY it applies to you: Your problem involves Patient, Emergency (Constraint Factor), Quality Objective, which structurally play the same roles as the components in the Transportation & Logistics system. Both follow the \"Impedance Matching & Peak Load Buffering\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Patient → Transportation & Logistics's primary variable\n   b) Apply the Transportation & Logistics solution's core mechanism (PCM-insulated containers with IoT temperature monitoring mai...) to your constraint space\n   c) Adjust parameters: Transportation & Logistics operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Transportation & Logistics's mechanism applied to Healthcare problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 15:51:30"
+    },
+    {
+      "id": "analogy-traffic-congestion-causes-dela-08880",
+      "analogyName": "Space & Planetary Science → Urban Planning: Optical communication for deep space hig",
+      "sourceDomain": "Space & Planetary Science",
+      "targetDomain": "Urban Planning",
+      "sourceSystem": "Optical communication for deep space high-bandwidth data return",
+      "targetSystem": "Traffic congestion causes delays and pollution in urban areas",
+      "overallStrength": 0.4506,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Optical communication for deep space high-bandwidth data return",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1117/1.OE.58.6.066105"
+      },
+      "mappings": [
+        {
+          "sourceNode": "bandwidth",
+          "targetNode": "Congestion (Constraint Factor)",
+          "strength": 0.685,
+          "reason": "In Space & Planetary Science, \"bandwidth\" serves as the constraint mechanism — structurally identical to \"Congestion (Constraint Factor)\" in your system. Specifically: \"Optical communication for deep space high-bandwidth data return RF communication bandwidth limits data return from deep ...\""
+        },
+        {
+          "sourceNode": "optical-communication",
+          "targetNode": "Congestion Chokepoint",
+          "strength": 0.3,
+          "reason": "\"optical-communication\" in Space & Planetary Science and \"Congestion Chokepoint\" in your problem play analogous structural roles: both act as throughput limiters. "
+        },
+        {
+          "sourceNode": "data",
+          "targetNode": "Traffic (Entity Factor)",
+          "strength": 0.155,
+          "reason": "Weak but intriguing parallel: \"data\" (Space & Planetary Science) and \"Traffic (Entity Factor)\" (your domain) both exist at the boundary of entity dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "optical-communication",
+          "targetNode": "Causes (Goal Factor)",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"optical-communication\" (Space & Planetary Science) and \"Causes (Goal Factor)\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "optical-communication",
+          "reason": "\"optical-communication\" in Space & Planetary Science and \"Congestion Chokepoint\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "data",
+          "reason": "\"data\" in Space & Planetary Science and \"Traffic (Entity Factor)\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "optical-communication",
+          "reason": "\"optical-communication\" in Space & Planetary Science and \"Causes (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Space & Planetary Science:\n\n1. WHAT Space & Planetary Science does: Laser communication terminal achieves 267 Mbps from lunar distance (400K km), 10x improvement over RF at equal power.\n\n2. WHY it applies to you: Your problem involves Traffic (Entity Factor), Congestion (Constraint Factor), Causes (Goal Factor), which structurally play the same roles as the components in the Space & Planetary Science system. Both follow the \"Distributed Flow Under Variable Demand\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Traffic (Entity Factor) → Space & Planetary Science's primary variable\n   b) Apply the Space & Planetary Science solution's core mechanism (Laser communication terminal achieves 267 Mbps from lunar di...) to your constraint space\n   c) Adjust parameters: Space & Planetary Science operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Space & Planetary Science's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 15:41:48"
+    },
+    {
+      "id": "analogy-hospital-emergency-departments-11687",
+      "analogyName": "Psychology & Cognitive Science → Healthcare: Flow state characteristics and performan",
+      "sourceDomain": "Psychology & Cognitive Science",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Flow state characteristics and performance optimization",
+      "targetSystem": "Hospital emergency departments are overwhelmed during peak hours causing long pa",
+      "overallStrength": 0.3191,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Flow state characteristics and performance optimization",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1007/978-94-017-9088-8_15"
+      },
+      "mappings": [
+        {
+          "sourceNode": "feedback",
+          "targetNode": "Hours (Feedback Factor)",
+          "strength": 0.4537,
+          "reason": "\"feedback\" in Psychology & Cognitive Science and \"Hours (Feedback Factor)\" in your problem play analogous structural roles: both act as regulatory loops. Context: \"Challenge-skill balance at 104% of current ability with clear goals and immediate feedback reliably induces flow in 78% ...\""
+        },
+        {
+          "sourceNode": "flow",
+          "targetNode": "Overwhelmed (Flow Factor)",
+          "strength": 0.3267,
+          "reason": "\"flow\" in Psychology & Cognitive Science and \"Overwhelmed (Flow Factor)\" in your problem play analogous structural roles: both act as transport channels. Context: \"Flow state characteristics and performance optimization Peak performance requires the flow state but triggering conditio...\""
+        },
+        {
+          "sourceNode": "performance",
+          "targetNode": "Departments (Goal Factor)",
+          "strength": 0.2975,
+          "reason": "\"performance\" in Psychology & Cognitive Science and \"Departments (Goal Factor)\" in your problem play analogous structural roles: both act as optimization targets. Context: \"Flow state characteristics and performance optimization Peak performance requires the flow state but triggering conditio...\""
+        },
+        {
+          "sourceNode": "flow-state",
+          "targetNode": "Peak (Bottleneck Factor)",
+          "strength": 0.0567,
+          "reason": "Weak but intriguing parallel: \"flow-state\" (Psychology & Cognitive Science) and \"Peak (Bottleneck Factor)\" (your domain) both exist at the boundary of bottleneck dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "flow",
+          "reason": "\"flow\" in Psychology & Cognitive Science and \"Overwhelmed (Flow Factor)\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "performance",
+          "reason": "\"performance\" in Psychology & Cognitive Science and \"Departments (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "flow-state",
+          "reason": "\"flow-state\" in Psychology & Cognitive Science and \"Peak (Bottleneck Factor)\" in your problem serve structurally different functions despite surface similarity. The Psychology & Cognitive Science mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Psychology & Cognitive Science:\n\n1. WHAT Psychology & Cognitive Science does: Challenge-skill balance at 104% of current ability with clear goals and immediate feedback reliably induces flow in 78% of trials.\n\n2. WHY it applies to you: Your problem involves Patient, Emergency (Constraint Factor), Departments (Goal Factor), which structurally play the same roles as the components in the Psychology & Cognitive Science system. Both follow the \"Impedance Matching & Peak Load Buffering\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Patient → Psychology & Cognitive Science's primary variable\n   b) Apply the Psychology & Cognitive Science solution's core mechanism (Challenge-skill balance at 104% of current ability with clea...) to your constraint space\n   c) Adjust parameters: Psychology & Cognitive Science operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Psychology & Cognitive Science's mechanism applied to Healthcare problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 15:38:31"
+    },
+    {
+      "id": "analogy-a-hospital-has-long-emergency-27696",
+      "analogyName": "Mechanical Engineering → Healthcare: Design of Mechanically Compliant Membran",
+      "sourceDomain": "Mechanical Engineering",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+      "targetSystem": "A hospital has long emergency-room waiting times during peak hours. Patients arr",
+      "overallStrength": 0.4552,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2609.40354v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade Coupling",
+          "strength": 0.3833,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Coupling\" in your problem play analogous structural roles: both act as causal chains. "
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade Loop",
+          "strength": 0.3,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Loop\" in your problem play analogous structural roles: both act as regulatory loops. "
+        },
+        {
+          "sourceNode": "signal",
+          "targetNode": "Hospital (Entity Factor)",
+          "strength": 0.29,
+          "reason": "\"signal\" in Mechanical Engineering and \"Hospital (Entity Factor)\" in your problem play analogous structural roles: both act as system actors. Context: \"85% retention of its small-signal phase responsivity through a full $2π$ reflected-phase shift...\""
+        },
+        {
+          "sourceNode": "pressure",
+          "targetNode": "Emergency (Constraint Factor)",
+          "strength": 0.155,
+          "reason": "Weak but intriguing parallel: \"pressure\" (Mechanical Engineering) and \"Emergency (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "physics.optics",
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Loop\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "signal",
+          "reason": "\"signal\" in Mechanical Engineering and \"Hospital (Entity Factor)\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "pressure",
+          "reason": "\"pressure\" in Mechanical Engineering and \"Emergency (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Mechanical Engineering:\n\n1. WHAT Mechanical Engineering does: Among reported mechanical resonators compared under a common direct-reflection protocol, this trampoline is an outlier, combining high compliance, practical optical accessibility, and 99.85% retention\n\n2. WHY it applies to you: Your problem involves Hospital (Entity Factor), Emergency (Constraint Factor), Room (Goal Factor), which structurally play the same roles as the components in the Mechanical Engineering system. Both follow the \"Uncertain Arrivals with Priority Queuing\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Hospital (Entity Factor) → Mechanical Engineering's primary variable\n   b) Apply the Mechanical Engineering solution's core mechanism (Among reported mechanical resonators compared under a common...) to your constraint space\n   c) Adjust parameters: Mechanical Engineering operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Mechanical Engineering's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 13:48:47"
+    },
+    {
+      "id": "analogy-a-hospital-has-long-emergency-27512",
+      "analogyName": "Mechanical Engineering → Healthcare: Design of Mechanically Compliant Membran",
+      "sourceDomain": "Mechanical Engineering",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+      "targetSystem": "A hospital has long emergency-room waiting times during peak hours. Patients arr",
+      "overallStrength": 0.4552,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2609.40354v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade Coupling",
+          "strength": 0.3833,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Coupling\" in your problem play analogous structural roles: both act as causal chains. "
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade Loop",
+          "strength": 0.3,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Loop\" in your problem play analogous structural roles: both act as regulatory loops. "
+        },
+        {
+          "sourceNode": "signal",
+          "targetNode": "Hospital (Entity Factor)",
+          "strength": 0.29,
+          "reason": "\"signal\" in Mechanical Engineering and \"Hospital (Entity Factor)\" in your problem play analogous structural roles: both act as system actors. Context: \"85% retention of its small-signal phase responsivity through a full $2π$ reflected-phase shift...\""
+        },
+        {
+          "sourceNode": "pressure",
+          "targetNode": "Emergency (Constraint Factor)",
+          "strength": 0.155,
+          "reason": "Weak but intriguing parallel: \"pressure\" (Mechanical Engineering) and \"Emergency (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "physics.optics",
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Loop\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "signal",
+          "reason": "\"signal\" in Mechanical Engineering and \"Hospital (Entity Factor)\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "pressure",
+          "reason": "\"pressure\" in Mechanical Engineering and \"Emergency (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Mechanical Engineering:\n\n1. WHAT Mechanical Engineering does: Among reported mechanical resonators compared under a common direct-reflection protocol, this trampoline is an outlier, combining high compliance, practical optical accessibility, and 99.85% retention\n\n2. WHY it applies to you: Your problem involves Hospital (Entity Factor), Emergency (Constraint Factor), Room (Goal Factor), which structurally play the same roles as the components in the Mechanical Engineering system. Both follow the \"Uncertain Arrivals with Priority Queuing\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Hospital (Entity Factor) → Mechanical Engineering's primary variable\n   b) Apply the Mechanical Engineering solution's core mechanism (Among reported mechanical resonators compared under a common...) to your constraint space\n   c) Adjust parameters: Mechanical Engineering operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Mechanical Engineering's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-27 13:48:47"
+    },
+    {
+      "id": "analogy-a-major-city-experiences-sever-59629",
+      "analogyName": "Transportation & Logistics → Urban Planning: Automated container inspection using dee",
+      "sourceDomain": "Transportation & Logistics",
+      "targetDomain": "Urban Planning",
+      "sourceSystem": "Automated container inspection using deep learning on X-ray cargo images for port security",
+      "targetSystem": "A major city experiences severe traffic congestion during rush hours. Current si",
+      "overallStrength": 0.4506,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Automated container inspection using deep learning on X-ray cargo images for port security",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1109/TITS.2021.3057890"
+      },
+      "mappings": [
+        {
+          "sourceNode": "container-inspection",
+          "targetNode": "Congestion Chokepoint",
+          "strength": 0.3,
+          "reason": "\"container-inspection\" in Transportation & Logistics and \"Congestion Chokepoint\" in your problem play analogous structural roles: both act as throughput limiters. "
+        },
+        {
+          "sourceNode": "container-inspection",
+          "targetNode": "Congestion (Feedback Factor)",
+          "strength": 0.2167,
+          "reason": "Weak but intriguing parallel: \"container-inspection\" (Transportation & Logistics) and \"Congestion (Feedback Factor)\" (your domain) both exist at the boundary of feedback dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "throughput",
+          "targetNode": "Experiences (Goal Factor)",
+          "strength": 0.185,
+          "reason": "Weak but intriguing parallel: \"throughput\" (Transportation & Logistics) and \"Experiences (Goal Factor)\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "container-inspection",
+          "targetNode": "Signal",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"container-inspection\" (Transportation & Logistics) and \"Signal\" (your domain) both exist at the boundary of entity dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "container-inspection",
+          "reason": "\"container-inspection\" in Transportation & Logistics and \"Congestion Chokepoint\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "container-inspection",
+          "reason": "\"container-inspection\" in Transportation & Logistics and \"Congestion (Feedback Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on feedback dynamics that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "throughput",
+          "reason": "\"throughput\" in Transportation & Logistics and \"Experiences (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "container-inspection",
+          "reason": "\"container-inspection\" in Transportation & Logistics and \"Signal\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Transportation & Logistics:\n\n1. WHAT Transportation & Logistics does: YOLOv4 object detection model trained on 200K annotated cargo X-ray images identifies concealed threats in 0.3 seconds with 96.2% accuracy.\n\n2. WHY it applies to you: Your problem involves Signal, City (Constraint Factor), Experiences (Goal Factor), which structurally play the same roles as the components in the Transportation & Logistics system. Both follow the \"Signal Noise Separation & Information Extraction\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Signal → Transportation & Logistics's primary variable\n   b) Apply the Transportation & Logistics solution's core mechanism (YOLOv4 object detection model trained on 200K annotated carg...) to your constraint space\n   c) Adjust parameters: Transportation & Logistics operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Transportation & Logistics's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-07 06:05:59"
+    },
+    {
+      "id": "analogy-a-major-city-experiences-sever-55541",
+      "analogyName": "Transportation & Logistics → Urban Planning: Automated container inspection using dee",
+      "sourceDomain": "Transportation & Logistics",
+      "targetDomain": "Urban Planning",
+      "sourceSystem": "Automated container inspection using deep learning on X-ray cargo images for port security",
+      "targetSystem": "A major city experiences severe traffic congestion during rush hours. Current si",
+      "overallStrength": 0.4506,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Automated container inspection using deep learning on X-ray cargo images for port security",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1109/TITS.2021.3057890"
+      },
+      "mappings": [
+        {
+          "sourceNode": "container-inspection",
+          "targetNode": "Congestion Chokepoint",
+          "strength": 0.3,
+          "reason": "\"container-inspection\" in Transportation & Logistics and \"Congestion Chokepoint\" in your problem play analogous structural roles: both act as throughput limiters. "
+        },
+        {
+          "sourceNode": "container-inspection",
+          "targetNode": "Congestion (Feedback Factor)",
+          "strength": 0.2167,
+          "reason": "Weak but intriguing parallel: \"container-inspection\" (Transportation & Logistics) and \"Congestion (Feedback Factor)\" (your domain) both exist at the boundary of feedback dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "throughput",
+          "targetNode": "Experiences (Goal Factor)",
+          "strength": 0.185,
+          "reason": "Weak but intriguing parallel: \"throughput\" (Transportation & Logistics) and \"Experiences (Goal Factor)\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "container-inspection",
+          "targetNode": "Signal",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"container-inspection\" (Transportation & Logistics) and \"Signal\" (your domain) both exist at the boundary of entity dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "container-inspection",
+          "reason": "\"container-inspection\" in Transportation & Logistics and \"Congestion Chokepoint\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "container-inspection",
+          "reason": "\"container-inspection\" in Transportation & Logistics and \"Congestion (Feedback Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on feedback dynamics that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "throughput",
+          "reason": "\"throughput\" in Transportation & Logistics and \"Experiences (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "container-inspection",
+          "reason": "\"container-inspection\" in Transportation & Logistics and \"Signal\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Transportation & Logistics:\n\n1. WHAT Transportation & Logistics does: YOLOv4 object detection model trained on 200K annotated cargo X-ray images identifies concealed threats in 0.3 seconds with 96.2% accuracy.\n\n2. WHY it applies to you: Your problem involves Signal, City (Constraint Factor), Experiences (Goal Factor), which structurally play the same roles as the components in the Transportation & Logistics system. Both follow the \"Signal Noise Separation & Information Extraction\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Signal → Transportation & Logistics's primary variable\n   b) Apply the Transportation & Logistics solution's core mechanism (YOLOv4 object detection model trained on 200K annotated carg...) to your constraint space\n   c) Adjust parameters: Transportation & Logistics operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Transportation & Logistics's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-07 05:45:55"
+    },
+    {
+      "id": "analogy-a-major-city-experiences-sever-55422",
+      "analogyName": "Space & Planetary Science → Urban Planning: Titan lake bathymetry estimation using C",
+      "sourceDomain": "Space & Planetary Science",
+      "targetDomain": "Urban Planning",
+      "sourceSystem": "Titan lake bathymetry estimation using Cassini RADAR altimetry and microwave absorption modeling",
+      "targetSystem": "A major city experiences severe traffic congestion during rush hours. Current si",
+      "overallStrength": 0.4049,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Titan lake bathymetry estimation using Cassini RADAR altimetry and microwave absorption modeling",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1029/2020JE006558"
+      },
+      "mappings": [
+        {
+          "sourceNode": "cycle",
+          "targetNode": "Congestion (Feedback Factor)",
+          "strength": 0.5033,
+          "reason": "In Space & Planetary Science, \"cycle\" serves as the feedback mechanism — structurally identical to \"Congestion (Feedback Factor)\" in your system. Specifically: \"Titan lake bathymetry estimation using Cassini RADAR altimetry and microwave absorption modeling Titan hydrocarbon lake ...\""
+        },
+        {
+          "sourceNode": "titan",
+          "targetNode": "City (Constraint Factor)",
+          "strength": 0.2167,
+          "reason": "Weak but intriguing parallel: \"titan\" (Space & Planetary Science) and \"City (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "titan",
+          "targetNode": "Congestion Chokepoint",
+          "strength": 0.2167,
+          "reason": "Weak but intriguing parallel: \"titan\" (Space & Planetary Science) and \"Congestion Chokepoint\" (your domain) both exist at the boundary of bottleneck dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "titan",
+          "targetNode": "Signal",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"titan\" (Space & Planetary Science) and \"Signal\" (your domain) both exist at the boundary of entity dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "titan",
+          "reason": "\"titan\" in Space & Planetary Science and \"City (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "titan",
+          "reason": "\"titan\" in Space & Planetary Science and \"Congestion Chokepoint\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "titan",
+          "reason": "\"titan\" in Space & Planetary Science and \"Signal\" in your problem serve structurally different functions despite surface similarity. The Space & Planetary Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Space & Planetary Science:\n\n1. WHAT Space & Planetary Science does: Cassini radar altimeter sea-floor echoes combined with liquid dielectric absorption models estimate Kraken Mare depths up to 300m, containing 300,000 km³ of hydrocarbons.\n\n2. WHY it applies to you: Your problem involves Signal, City (Constraint Factor), Experiences (Goal Factor), which structurally play the same roles as the components in the Space & Planetary Science system. Both follow the \"Signal Noise Separation & Information Extraction\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Signal → Space & Planetary Science's primary variable\n   b) Apply the Space & Planetary Science solution's core mechanism (Cassini radar altimeter sea-floor echoes combined with liqui...) to your constraint space\n   c) Adjust parameters: Space & Planetary Science operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Space & Planetary Science's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-07 05:45:55"
+    },
+    {
+      "id": "analogy-how-can-we-cool-a-large-data-c-81480",
+      "analogyName": "Quantum Computing → Energy Systems: Judd-Ofelt analysis of holmium-doped alu",
+      "sourceDomain": "Quantum Computing",
+      "targetDomain": "Energy Systems",
+      "sourceSystem": "Judd-Ofelt analysis of holmium-doped alumino-silicate optical glass prepared by MCVD combined with nanoparticle doping",
+      "targetSystem": "How can we cool a large data center more efficiently? Current HVAC systems consu",
+      "overallStrength": 0.4392,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Judd-Ofelt analysis of holmium-doped alumino-silicate optical glass prepared by MCVD combined with nanoparticle doping",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2609.39555v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Energy",
+          "strength": 0.3,
+          "reason": "\"physics.optics\" in Quantum Computing and \"Energy\" in your problem play analogous structural roles: both act as system actors. "
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Current Flow",
+          "strength": 0.3,
+          "reason": "\"physics.optics\" in Quantum Computing and \"Current Flow\" in your problem play analogous structural roles: both act as transport channels. "
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Efficiently (Bottleneck Factor)",
+          "strength": 0.2167,
+          "reason": "Weak but intriguing parallel: \"physics.optics\" (Quantum Computing) and \"Efficiently (Bottleneck Factor)\" (your domain) both exist at the boundary of bottleneck dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "efficiency",
+          "targetNode": "Data (Goal Factor)",
+          "strength": 0.185,
+          "reason": "Weak but intriguing parallel: \"efficiency\" (Quantum Computing) and \"Data (Goal Factor)\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "physics.optics",
+          "reason": "\"physics.optics\" in Quantum Computing and \"Energy\" in your problem serve structurally different functions despite surface similarity. The Quantum Computing mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "physics.optics",
+          "reason": "\"physics.optics\" in Quantum Computing and \"Current Flow\" in your problem serve structurally different functions despite surface similarity. The Quantum Computing mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "physics.optics",
+          "reason": "\"physics.optics\" in Quantum Computing and \"Efficiently (Bottleneck Factor)\" in your problem serve structurally different functions despite surface similarity. The Quantum Computing mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "efficiency",
+          "reason": "\"efficiency\" in Quantum Computing and \"Data (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Quantum Computing mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Quantum Computing:\n\n1. WHAT Quantum Computing does: The radiative lifetime of the ${}^5I_7 \\rightarrow {}^5I_8$ transition, in the $16.1--17.2\\,\\mathrm{ms}$ range, combined with a measured value in the $0.9--1.9\\,\\mathrm{ms}$ range, was used to calcula\n\n2. WHY it applies to you: Your problem involves Energy, Large (Constraint Factor), Data (Goal Factor), which structurally play the same roles as the components in the Quantum Computing system. Both follow the \"Complex System Dynamics & Optimization\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Energy → Quantum Computing's primary variable\n   b) Apply the Quantum Computing solution's core mechanism (The radiative lifetime of the ${}^5I_7 \\rightarrow {}^5I_8$ ...) to your constraint space\n   c) Adjust parameters: Quantum Computing operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Quantum Computing's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-07 01:49:41"
+    },
+    {
+      "id": "analogy-how-can-we-cool-a-large-data-c-81321",
+      "analogyName": "Cybernetics → Energy Systems: Algorithmic Trading Unveiled: How Algori",
+      "sourceDomain": "Cybernetics",
+      "targetDomain": "Energy Systems",
+      "sourceSystem": "Algorithmic Trading Unveiled: How Algorithms Drive Stock Market Movements",
+      "targetSystem": "How can we cool a large data center more efficiently? Current HVAC systems consu",
+      "overallStrength": 0.3941,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Algorithmic Trading Unveiled: How Algorithms Drive Stock Market Movements",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.48001/978-81-980647-7-6-9"
+      },
+      "mappings": [
+        {
+          "sourceNode": "reduce",
+          "targetNode": "Data (Goal Factor)",
+          "strength": 0.4512,
+          "reason": "\"reduce\" in Cybernetics and \"Data (Goal Factor)\" in your problem play analogous structural roles: both act as optimization targets. Context: \"The study concludes that although algorithmic trading has quantifiable advantages in terms of efficiency and liquidity, ...\""
+        },
+        {
+          "sourceNode": "data",
+          "targetNode": "Energy",
+          "strength": 0.4069,
+          "reason": "\"data\" in Cybernetics and \"Energy\" in your problem play analogous structural roles: both act as system actors. Context: \"A comprehensive assessment of the literature, quantitative market data from 2005–2023, and qualitative data from expert ...\""
+        },
+        {
+          "sourceNode": "algorithmic",
+          "targetNode": "Current Flow",
+          "strength": 0.3,
+          "reason": "\"algorithmic\" in Cybernetics and \"Current Flow\" in your problem play analogous structural roles: both act as transport channels. "
+        },
+        {
+          "sourceNode": "algorithmic",
+          "targetNode": "Efficiently (Bottleneck Factor)",
+          "strength": 0.2167,
+          "reason": "Weak but intriguing parallel: \"algorithmic\" (Cybernetics) and \"Efficiently (Bottleneck Factor)\" (your domain) both exist at the boundary of bottleneck dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "algorithmic",
+          "reason": "\"algorithmic\" in Cybernetics and \"Current Flow\" in your problem serve structurally different functions despite surface similarity. The Cybernetics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "algorithmic",
+          "reason": "\"algorithmic\" in Cybernetics and \"Efficiently (Bottleneck Factor)\" in your problem serve structurally different functions despite surface similarity. The Cybernetics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Cybernetics:\n\n1. WHAT Cybernetics does: Its quick response to market signals has sped up the price discovery process. The stability of the market as a whole is at stake, though, because it has also brought along new vulnerabilities like fla\n\n2. WHY it applies to you: Your problem involves Energy, Large (Constraint Factor), Data (Goal Factor), which structurally play the same roles as the components in the Cybernetics system. Both follow the \"Complex System Dynamics & Optimization\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Energy → Cybernetics's primary variable\n   b) Apply the Cybernetics solution's core mechanism (Its quick response to market signals has sped up the price d...) to your constraint space\n   c) Adjust parameters: Cybernetics operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Cybernetics's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-11-07 01:49:41"
+    },
+    {
+      "id": "analogy-my-macbook-pro-is-not-switchin-39499",
+      "analogyName": "Cybersecurity → General: Phishing and Spear Phishing: examples in",
+      "sourceDomain": "Cybersecurity",
+      "targetDomain": "General",
+      "sourceSystem": "Phishing and Spear Phishing: examples in Cyber Espionage and techniques to protect against them",
+      "targetSystem": "my macbook pro is not switching on, its showing only some file icon without swit",
+      "overallStrength": 0.3161,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Phishing and Spear Phishing: examples in Cyber Espionage and techniques to protect against them",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2006.00577v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "phishing",
+          "targetNode": "Showing (Goal Factor)",
+          "strength": 0.0556,
+          "reason": "Weak but intriguing parallel: \"phishing\" (Cybersecurity) and \"Showing (Goal Factor)\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "phishing",
+          "targetNode": "Macbook (Entity Factor)",
+          "strength": 0.0527,
+          "reason": "Weak but intriguing parallel: \"phishing\" (Cybersecurity) and \"Macbook (Entity Factor)\" (your domain) both exist at the boundary of entity dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "phishing",
+          "targetNode": "Switching (Constraint Factor)",
+          "strength": 0.0527,
+          "reason": "Weak but intriguing parallel: \"phishing\" (Cybersecurity) and \"Switching (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "phishing",
+          "targetNode": "File (Flow Factor)",
+          "strength": 0.0527,
+          "reason": "Weak but intriguing parallel: \"phishing\" (Cybersecurity) and \"File (Flow Factor)\" (your domain) both exist at the boundary of flow dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "phishing",
+          "reason": "\"phishing\" in Cybersecurity and \"Showing (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Cybersecurity mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "phishing",
+          "reason": "\"phishing\" in Cybersecurity and \"Macbook (Entity Factor)\" in your problem serve structurally different functions despite surface similarity. The Cybersecurity mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "phishing",
+          "reason": "\"phishing\" in Cybersecurity and \"Switching (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Cybersecurity mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "phishing",
+          "reason": "\"phishing\" in Cybersecurity and \"File (Flow Factor)\" in your problem serve structurally different functions despite surface similarity. The Cybersecurity mechanism relies on flow constraints that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Cybersecurity:\n\n1. WHAT Cybersecurity does: the third one is users' knowledge and expertise to deal with potential threats. The last layer, defined as \"external\", will underline the importance of having a Multi-factor authentication, an effecti\n\n2. WHY it applies to you: Your problem involves Macbook (Entity Factor), Switching (Constraint Factor), Showing (Goal Factor), which structurally play the same roles as the components in the Cybersecurity system. Both follow the \"Complex System Dynamics & Optimization\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Macbook (Entity Factor) → Cybersecurity's primary variable\n   b) Apply the Cybersecurity solution's core mechanism (the third one is users' knowledge and expertise to deal with...) to your constraint space\n   c) Adjust parameters: Cybersecurity operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Cybersecurity's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-10-15 04:38:59"
+    },
+    {
+      "id": "analogy-my-macbook-pro-is-not-switchin-39315",
+      "analogyName": "Materials Science → General: Shape memory alloys for deployable space",
+      "sourceDomain": "Materials Science",
+      "targetDomain": "General",
+      "sourceSystem": "Shape memory alloys for deployable space structures",
+      "targetSystem": "my macbook pro is not switching on, its showing only some file icon without swit",
+      "overallStrength": 0.3192,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Shape memory alloys for deployable space structures",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1088/0964-1726/23/7/075019"
+      },
+      "mappings": [
+        {
+          "sourceNode": "shape-memory",
+          "targetNode": "Without (Feedback Factor)",
+          "strength": 0.0559,
+          "reason": "Weak but intriguing parallel: \"shape-memory\" (Materials Science) and \"Without (Feedback Factor)\" (your domain) both exist at the boundary of feedback dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "shape-memory",
+          "targetNode": "Macbook (Entity Factor)",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"shape-memory\" (Materials Science) and \"Macbook (Entity Factor)\" (your domain) both exist at the boundary of entity dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "shape-memory",
+          "targetNode": "Switching (Constraint Factor)",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"shape-memory\" (Materials Science) and \"Switching (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "shape-memory",
+          "targetNode": "Showing (Goal Factor)",
+          "strength": 0.05,
+          "reason": "Weak but intriguing parallel: \"shape-memory\" (Materials Science) and \"Showing (Goal Factor)\" (your domain) both exist at the boundary of goal dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "shape-memory",
+          "reason": "\"shape-memory\" in Materials Science and \"Without (Feedback Factor)\" in your problem serve structurally different functions despite surface similarity. The Materials Science mechanism relies on feedback dynamics that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "shape-memory",
+          "reason": "\"shape-memory\" in Materials Science and \"Macbook (Entity Factor)\" in your problem serve structurally different functions despite surface similarity. The Materials Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "shape-memory",
+          "reason": "\"shape-memory\" in Materials Science and \"Switching (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Materials Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        },
+        {
+          "breakPoint": "shape-memory",
+          "reason": "\"shape-memory\" in Materials Science and \"Showing (Goal Factor)\" in your problem serve structurally different functions despite surface similarity. The Materials Science mechanism relies on causal chains that don't exist in your system.",
+          "severity": "high"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Materials Science:\n\n1. WHAT Materials Science does: NiTi shape memory alloy hinges deploy antenna arrays from stowed to operational configuration using solar heating alone.\n\n2. WHY it applies to you: Your problem involves Macbook (Entity Factor), Switching (Constraint Factor), Showing (Goal Factor), which structurally play the same roles as the components in the Materials Science system. Both follow the \"Complex System Dynamics & Optimization\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Macbook (Entity Factor) → Materials Science's primary variable\n   b) Apply the Materials Science solution's core mechanism (NiTi shape memory alloy hinges deploy antenna arrays from st...) to your constraint space\n   c) Adjust parameters: Materials Science operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Materials Science's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-10-15 04:38:59"
+    },
+    {
+      "id": "analogy-a-hospital-has-long-emergency-86281",
+      "analogyName": "Marine Hydrodynamics → Healthcare: Does High Signal-to-Noise Ratio Identify",
+      "sourceDomain": "Marine Hydrodynamics",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Does High Signal-to-Noise Ratio Identify Better Training Data for Seismic Deep Learning?",
+      "targetSystem": "A hospital has long emergency-room waiting times during peak hours. Patients arr",
+      "overallStrength": 0.4506,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Does High Signal-to-Noise Ratio Identify Better Training Data for Seismic Deep Learning?",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2609.37463v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "control",
+          "targetNode": "Cascade Loop",
+          "strength": 0.37,
+          "reason": "\"control\" in Marine Hydrodynamics and \"Cascade Loop\" in your problem play analogous structural roles: both act as regulatory loops. Context: \"Phase-picking screening gave no consistent unfiltered-test benefit under fine-tuning or random initialization, including...\""
+        },
+        {
+          "sourceNode": "physics.geo-ph",
+          "targetNode": "Cascade Coupling",
+          "strength": 0.3,
+          "reason": "\"physics.geo-ph\" in Marine Hydrodynamics and \"Cascade Coupling\" in your problem play analogous structural roles: both act as causal chains. "
+        },
+        {
+          "sourceNode": "signal",
+          "targetNode": "Hospital (Entity Factor)",
+          "strength": 0.275,
+          "reason": "\"signal\" in Marine Hydrodynamics and \"Hospital (Entity Factor)\" in your problem play analogous structural roles: both act as system actors. Context: \"Does High Signal-to-Noise Ratio Identify Better Training Data for Seismic Deep Learning...\""
+        },
+        {
+          "sourceNode": "budget",
+          "targetNode": "Emergency (Constraint Factor)",
+          "strength": 0.185,
+          "reason": "Weak but intriguing parallel: \"budget\" (Marine Hydrodynamics) and \"Emergency (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "physics.geo-ph",
+          "reason": "\"physics.geo-ph\" in Marine Hydrodynamics and \"Cascade Coupling\" in your problem serve structurally different functions despite surface similarity. The Marine Hydrodynamics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "signal",
+          "reason": "\"signal\" in Marine Hydrodynamics and \"Hospital (Entity Factor)\" in your problem serve structurally different functions despite surface similarity. The Marine Hydrodynamics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "budget",
+          "reason": "\"budget\" in Marine Hydrodynamics and \"Emergency (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Marine Hydrodynamics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Marine Hydrodynamics:\n\n1. WHAT Marine Hydrodynamics does: Full-available and strict-SNR training then had similar mean errors, 0.0405 and 0.0406 km s$^{-1}$, with mixed seed-paired ordering; strict training retained a 9.9% advantage on the SNR-selected test.\n\n2. WHY it applies to you: Your problem involves Hospital (Entity Factor), Emergency (Constraint Factor), Room (Goal Factor), which structurally play the same roles as the components in the Marine Hydrodynamics system. Both follow the \"Uncertain Arrivals with Priority Queuing\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Hospital (Entity Factor) → Marine Hydrodynamics's primary variable\n   b) Apply the Marine Hydrodynamics solution's core mechanism (Full-available and strict-SNR training then had similar mean...) to your constraint space\n   c) Adjust parameters: Marine Hydrodynamics operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Marine Hydrodynamics's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-10-15 04:34:46"
+    },
+    {
+      "id": "analogy-a-hospital-has-long-emergency-86069",
+      "analogyName": "Mechanical Engineering → Healthcare: Design of Mechanically Compliant Membran",
+      "sourceDomain": "Mechanical Engineering",
+      "targetDomain": "Healthcare",
+      "sourceSystem": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+      "targetSystem": "A hospital has long emergency-room waiting times during peak hours. Patients arr",
+      "overallStrength": 0.4552,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Design of Mechanically Compliant Membrane Reflectors for Giant Optical Phase Nonlinearity",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://arxiv.org/abs/2609.40354v1"
+      },
+      "mappings": [
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade Coupling",
+          "strength": 0.3833,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Coupling\" in your problem play analogous structural roles: both act as causal chains. "
+        },
+        {
+          "sourceNode": "physics.optics",
+          "targetNode": "Cascade Loop",
+          "strength": 0.3,
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Loop\" in your problem play analogous structural roles: both act as regulatory loops. "
+        },
+        {
+          "sourceNode": "signal",
+          "targetNode": "Hospital (Entity Factor)",
+          "strength": 0.29,
+          "reason": "\"signal\" in Mechanical Engineering and \"Hospital (Entity Factor)\" in your problem play analogous structural roles: both act as system actors. Context: \"85% retention of its small-signal phase responsivity through a full $2π$ reflected-phase shift...\""
+        },
+        {
+          "sourceNode": "pressure",
+          "targetNode": "Emergency (Constraint Factor)",
+          "strength": 0.155,
+          "reason": "Weak but intriguing parallel: \"pressure\" (Mechanical Engineering) and \"Emergency (Constraint Factor)\" (your domain) both exist at the boundary of constraint dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "physics.optics",
+          "reason": "\"physics.optics\" in Mechanical Engineering and \"Cascade Loop\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "signal",
+          "reason": "\"signal\" in Mechanical Engineering and \"Hospital (Entity Factor)\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "pressure",
+          "reason": "\"pressure\" in Mechanical Engineering and \"Emergency (Constraint Factor)\" in your problem serve structurally different functions despite surface similarity. The Mechanical Engineering mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Mechanical Engineering:\n\n1. WHAT Mechanical Engineering does: Among reported mechanical resonators compared under a common direct-reflection protocol, this trampoline is an outlier, combining high compliance, practical optical accessibility, and 99.85% retention\n\n2. WHY it applies to you: Your problem involves Hospital (Entity Factor), Emergency (Constraint Factor), Room (Goal Factor), which structurally play the same roles as the components in the Mechanical Engineering system. Both follow the \"Uncertain Arrivals with Priority Queuing\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Hospital (Entity Factor) → Mechanical Engineering's primary variable\n   b) Apply the Mechanical Engineering solution's core mechanism (Among reported mechanical resonators compared under a common...) to your constraint space\n   c) Adjust parameters: Mechanical Engineering operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Mechanical Engineering's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-10-15 04:34:46"
+    },
+    {
+      "id": "analogy-how-can-cities-predict-and-pre-03417",
+      "analogyName": "Transportation & Logistics → Computer Science: Automated container terminal AGV dispatc",
+      "sourceDomain": "Transportation & Logistics",
+      "targetDomain": "Computer Science",
+      "sourceSystem": "Automated container terminal AGV dispatching via deep multi-agent reinforcement learning",
+      "targetSystem": "How can cities predict and prevent sudden water shortages before they occur, esp",
+      "overallStrength": 0.4067,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Automated container terminal AGV dispatching via deep multi-agent reinforcement learning",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1016/j.ejor.2020.03.045"
+      },
+      "mappings": [
+        {
+          "sourceNode": "vehicle",
+          "targetNode": "Water",
+          "strength": 0.43,
+          "reason": "\"vehicle\" in Transportation & Logistics and \"Water\" in your problem play analogous structural roles: both act as system actors. Context: \"Automated container terminal AGV dispatching via deep multi-agent reinforcement learning Seaport container terminals exp...\""
+        },
+        {
+          "sourceNode": "network",
+          "targetNode": "Distribution / Diffusion Flow",
+          "strength": 0.295,
+          "reason": "\"network\" in Transportation & Logistics and \"Distribution / Diffusion Flow\" in your problem play analogous structural roles: both act as transport channels. Context: \"Decentralized multi-agent reinforcement learning network optimizes AGV assignment and collision avoidance paths, increas...\""
+        },
+        {
+          "sourceNode": "reinforcement",
+          "targetNode": "Shortages (Feedback Factor)",
+          "strength": 0.185,
+          "reason": "Weak but intriguing parallel: \"reinforcement\" (Transportation & Logistics) and \"Shortages (Feedback Factor)\" (your domain) both exist at the boundary of feedback dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "collision",
+          "targetNode": "Water (Bottleneck Factor)",
+          "strength": 0.1775,
+          "reason": "Weak but intriguing parallel: \"collision\" (Transportation & Logistics) and \"Water (Bottleneck Factor)\" (your domain) both exist at the boundary of bottleneck dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "network",
+          "reason": "\"network\" in Transportation & Logistics and \"Distribution / Diffusion Flow\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "reinforcement",
+          "reason": "\"reinforcement\" in Transportation & Logistics and \"Shortages (Feedback Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on feedback dynamics that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "collision",
+          "reason": "\"collision\" in Transportation & Logistics and \"Water (Bottleneck Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Transportation & Logistics:\n\n1. WHAT Transportation & Logistics does: Decentralized multi-agent reinforcement learning network optimizes AGV assignment and collision avoidance paths, increasing quay crane berth productivity by 18%.\n\n2. WHY it applies to you: Your problem involves Water, Predict (Constraint Factor), Stability Objective, which structurally play the same roles as the components in the Transportation & Logistics system. Both follow the \"Decentralized Task Allocation Under Local Information\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Water → Transportation & Logistics's primary variable\n   b) Apply the Transportation & Logistics solution's core mechanism (Decentralized multi-agent reinforcement learning network opt...) to your constraint space\n   c) Adjust parameters: Transportation & Logistics operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Transportation & Logistics's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-10-09 13:08:23"
+    },
+    {
+      "id": "analogy-how-can-cities-predict-and-pre-03284",
+      "analogyName": "Transportation & Logistics → Computer Science: Automated container terminal AGV dispatc",
+      "sourceDomain": "Transportation & Logistics",
+      "targetDomain": "Computer Science",
+      "sourceSystem": "Automated container terminal AGV dispatching via deep multi-agent reinforcement learning",
+      "targetSystem": "How can cities predict and prevent sudden water shortages before they occur, esp",
+      "overallStrength": 0.4067,
+      "patternId": "db-pat-1",
+      "inspiringPaper": {
+        "title": "Automated container terminal AGV dispatching via deep multi-agent reinforcement learning",
+        "authors": "Extracted via Universal Analogy Engine v2",
+        "url": "https://doi.org/10.1016/j.ejor.2020.03.045"
+      },
+      "mappings": [
+        {
+          "sourceNode": "vehicle",
+          "targetNode": "Water",
+          "strength": 0.43,
+          "reason": "\"vehicle\" in Transportation & Logistics and \"Water\" in your problem play analogous structural roles: both act as system actors. Context: \"Automated container terminal AGV dispatching via deep multi-agent reinforcement learning Seaport container terminals exp...\""
+        },
+        {
+          "sourceNode": "network",
+          "targetNode": "Distribution / Diffusion Flow",
+          "strength": 0.295,
+          "reason": "\"network\" in Transportation & Logistics and \"Distribution / Diffusion Flow\" in your problem play analogous structural roles: both act as transport channels. Context: \"Decentralized multi-agent reinforcement learning network optimizes AGV assignment and collision avoidance paths, increas...\""
+        },
+        {
+          "sourceNode": "reinforcement",
+          "targetNode": "Shortages (Feedback Factor)",
+          "strength": 0.185,
+          "reason": "Weak but intriguing parallel: \"reinforcement\" (Transportation & Logistics) and \"Shortages (Feedback Factor)\" (your domain) both exist at the boundary of feedback dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        },
+        {
+          "sourceNode": "collision",
+          "targetNode": "Water (Bottleneck Factor)",
+          "strength": 0.1775,
+          "reason": "Weak but intriguing parallel: \"collision\" (Transportation & Logistics) and \"Water (Bottleneck Factor)\" (your domain) both exist at the boundary of bottleneck dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented."
+        }
+      ],
+      "brokenBridges": [
+        {
+          "breakPoint": "network",
+          "reason": "\"network\" in Transportation & Logistics and \"Distribution / Diffusion Flow\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "reinforcement",
+          "reason": "\"reinforcement\" in Transportation & Logistics and \"Shortages (Feedback Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on feedback dynamics that don't exist in your system.",
+          "severity": "medium"
+        },
+        {
+          "breakPoint": "collision",
+          "reason": "\"collision\" in Transportation & Logistics and \"Water (Bottleneck Factor)\" in your problem serve structurally different functions despite surface similarity. The Transportation & Logistics mechanism relies on causal chains that don't exist in your system.",
+          "severity": "medium"
+        }
+      ],
+      "transferableSolutions": [
+        "SPECIFIC MECHANISM TRANSFER from Transportation & Logistics:\n\n1. WHAT Transportation & Logistics does: Decentralized multi-agent reinforcement learning network optimizes AGV assignment and collision avoidance paths, increasing quay crane berth productivity by 18%.\n\n2. WHY it applies to you: Your problem involves Water, Predict (Constraint Factor), Stability Objective, which structurally play the same roles as the components in the Transportation & Logistics system. Both follow the \"Decentralized Task Allocation Under Local Information\" pattern.\n\n3. HOW to adapt it:\n   a) Map your Water → Transportation & Logistics's primary variable\n   b) Apply the Transportation & Logistics solution's core mechanism (Decentralized multi-agent reinforcement learning network opt...) to your constraint space\n   c) Adjust parameters: Transportation & Logistics operates at different scales, so recalibrate thresholds for your system\n\n4. WHAT'S NOVEL: This combination of Transportation & Logistics's mechanism applied to your domain problems has likely never been attempted. The gap between these fields is where your invention lives."
+      ],
+      "createdAt": "2026-10-09 13:08:23"
+    },
     {
       "id": "analogy-how-can-we-cool-a-large-data-c-30675",
       "analogyName": "Climate & Environmental Science → Energy Systems: Internet of Agro Drones for Precision Ag",
