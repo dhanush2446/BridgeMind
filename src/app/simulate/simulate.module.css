@@ -12,9 +12,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
   padding: 20px 32px;
   border-bottom: 1px solid var(--border-subtle);
-  background: rgba(6, 7, 14, 0.6);
+  background: rgba(6, 7, 14, 0.72);
   backdrop-filter: blur(16px);
   position: sticky;
   top: 64px;
@@ -44,6 +46,7 @@
 .scenarioSelect {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .scenarioTab {
@@ -325,4 +328,221 @@
   .stepperBar {
     flex-wrap: wrap;
   }
+
+  .pageHeader {
+    padding: 16px;
+  }
+
+  .container {
+    padding: 18px 16px;
+  }
+}
+
+.customScenarioBtn {
+  border-color: rgba(168, 85, 247, 0.4) !important;
+  color: #c084fc !important;
+}
+
+.customInputCard {
+  margin: 1.25rem auto 0;
+  max-width: 900px;
+  width: calc(100% - 32px);
+  padding: 1.25rem;
+  background: rgba(168, 85, 247, 0.06);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 12px;
+}
+
+.customInputTitle {
+  font-size: 0.92rem;
+  color: #c084fc;
+  margin-bottom: 0.75rem;
+}
+
+.customTextarea {
+  width: 100%;
+  min-height: 82px;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.errorBanner {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--accent-red);
+}
+
+.customActions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.generateBtn {
+  padding: 0.6rem 1.4rem;
+  background: rgba(168, 85, 247, 0.85);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.generateBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cancelCustomBtn {
+  padding: 0.6rem 1rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.stepTileTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stepStatusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.stepTileActive .stepStatusDot {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+.stepTileCompleted {
+  border-color: rgba(52, 211, 153, 0.25);
+}
+
+.stepTileCompleted .stepNum {
+  color: var(--accent-green);
+}
+
+.stepTileCompleted .stepStatusDot {
+  background: var(--accent-green);
+}
+
+.stageFooterNav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stageNavBtn,
+.stageNavBtnPrimary {
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.stageNavBtn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+}
+
+.stageNavBtnPrimary {
+  background: rgba(0, 229, 255, 0.14);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: var(--accent-cyan);
+}
+
+.stageNavBtn:disabled,
+.stageNavBtnPrimary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stressHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.resetParamsBtn {
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.resetParamsBtn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.helpTip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-tertiary);
+  cursor: help;
+}
+
+.gaugeTopRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.resilienceLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+.resilienceLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.resilienceLegend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
 }

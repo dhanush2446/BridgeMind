@@ -1,0 +1,572 @@
+.diagramWrapper {
+  background: rgba(10, 14, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-cyan);
+  margin-bottom: 0.2rem;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.vsArrow {
+  color: var(--text-tertiary);
+  margin: 0 4px;
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin: 0.3rem 0 0 0;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.missingHighlight {
+  color: #f87171;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.revealBtn {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.revealBtn:hover {
+  background: rgba(245, 158, 11, 0.22);
+}
+
+.revealBtnActive {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.refSelectorRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.refSelectorLabel {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.refPills {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.refPill {
+  padding: 0.28rem 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.refPill:hover {
+  border-color: rgba(0, 229, 255, 0.35);
+  color: #f8fafc;
+}
+
+.refPillActive {
+  background: rgba(0, 229, 255, 0.14);
+  border-color: rgba(0, 229, 255, 0.45);
+  color: #00e5ff;
+}
+
+/* Status & Legend Strip */
+.statusStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.85rem;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+}
+
+.legendGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.legendBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.badgeRef {
+  background: rgba(0, 229, 255, 0.16);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  color: #00e5ff;
+}
+
+.badgeMatched {
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #34d399;
+}
+
+.badgeMissing {
+  background: rgba(248, 113, 113, 0.18);
+  border: 1px dashed rgba(248, 113, 113, 0.75);
+  color: #f87171;
+}
+
+.coverageMeter {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 210px;
+}
+
+.coverageText {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.coverageText strong {
+  color: #f8fafc;
+}
+
+.coverageBoost {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.coverageBarTrack {
+  flex: 1;
+  min-width: 90px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+
+.coverageBarBase {
+  height: 100%;
+  background: linear-gradient(90deg, #00e5ff, #34d399);
+  transition: width 0.35s ease;
+}
+
+.coverageBarInferred {
+  height: 100%;
+  background: #fbbf24;
+  transition: width 0.35s ease;
+}
+
+/* Column Headers */
+.columnsHeader {
+  display: grid;
+  grid-template-columns: 1fr 110px 1fr;
+  gap: 0.75rem;
+  padding: 0 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+
+.colHeaderLeft,
+.colHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.colHeaderRight {
+  justify-content: flex-end;
+}
+
+.colHeaderCenter {
+  text-align: center;
+}
+
+.colDotRef {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00e5ff;
+}
+
+.colDotProb {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+/* Alignment Rows */
+.rowsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.alignRow {
+  display: grid;
+  grid-template-columns: 1fr 110px 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  transition: all 0.18s ease;
+}
+
+.alignRow:hover {
+  border-color: rgba(0, 229, 255, 0.32);
+  background: rgba(0, 229, 255, 0.04);
+}
+
+.alignRowMissing {
+  background: rgba(248, 113, 113, 0.04);
+  border-color: rgba(248, 113, 113, 0.25);
+}
+
+.alignRowMissing:hover {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.alignRowSelected {
+  box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.45), 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.leftNode,
+.rightNode {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.rightNode {
+  justify-content: flex-end;
+}
+
+.letterBoxRef,
+.letterBoxMatched,
+.letterBoxMissing,
+.letterBoxInferred {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.letterBoxRef {
+  background: rgba(0, 229, 255, 0.15);
+  border: 1.5px solid rgba(0, 229, 255, 0.55);
+  color: #00e5ff;
+}
+
+.letterBoxMatched {
+  background: rgba(52, 211, 153, 0.15);
+  border: 1.5px solid rgba(52, 211, 153, 0.55);
+  color: #34d399;
+}
+
+.letterBoxMissing {
+  background: rgba(248, 113, 113, 0.18);
+  border: 2px dashed #f87171;
+  color: #f87171;
+  animation: pulseMissing 2s ease-in-out infinite;
+}
+
+.letterBoxInferred {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px dashed #fbbf24;
+  color: #fbbf24;
+  font-size: 0.85rem;
+}
+
+@keyframes pulseMissing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.35); }
+  50% { box-shadow: 0 0 14px 2px rgba(248, 113, 113, 0.25); }
+}
+
+.nodeContent,
+.nodeContentRight {
+  min-width: 0;
+}
+
+.nodeContentRight {
+  text-align: right;
+}
+
+.nodeRoleLine,
+.nodeRoleLineRight {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.nodeRoleLineRight {
+  justify-content: flex-end;
+}
+
+.nodeTitle {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nodeTitleMissing {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+.nodeTitleInferred {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.presentTag {
+  color: #34d399;
+}
+
+.missingTag {
+  color: #f87171;
+}
+
+.inferredTag {
+  color: #fbbf24;
+}
+
+.centerBridge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bridgeSvg {
+  width: 100%;
+  height: 32px;
+  display: block;
+}
+
+/* Inspector Card */
+.inspectorCard {
+  padding: 0.95rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(6, 7, 14, 0.55);
+}
+
+.inspectorMatched {
+  border-left: 3px solid #34d399;
+}
+
+.inspectorMissing {
+  border-left: 3px solid #f87171;
+  background: rgba(248, 113, 113, 0.05);
+}
+
+.inspectorTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+
+.inspectorPair {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: #f1f5f9;
+}
+
+.inspectorBadgeRef,
+.inspectorBadgeMatched,
+.inspectorBadgeMissing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.inspectorBadgeRef {
+  background: rgba(0, 229, 255, 0.16);
+  color: #00e5ff;
+}
+
+.inspectorBadgeMatched {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+
+.inspectorBadgeMissing {
+  background: rgba(248, 113, 113, 0.2);
+  color: #f87171;
+}
+
+.inspectorBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.inspectorText {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.inspectorText strong {
+  color: #e2e8f0;
+}
+
+.inferredCallout {
+  margin-top: 0.25rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 8px;
+}
+
+.inferredCalloutLabel {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 0.2rem;
+}
+
+.inferredCallout p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #fde68a;
+  line-height: 1.5;
+}
+
+@media (max-width: 680px) {
+  .diagramWrapper {
+    padding: 0.95rem;
+  }
+
+  .columnsHeader {
+    grid-template-columns: 1fr 64px 1fr;
+    font-size: 0.6rem;
+  }
+
+  .alignRow {
+    grid-template-columns: 1fr 64px 1fr;
+    gap: 0.4rem;
+    padding: 0.55rem 0.5rem;
+  }
+
+  .letterBoxRef,
+  .letterBoxMatched,
+  .letterBoxMissing,
+  .letterBoxInferred {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+
+  .nodeTitle,
+  .nodeTitleMissing,
+  .nodeTitleInferred {
+    font-size: 0.76rem;
+  }
+}
