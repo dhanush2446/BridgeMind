@@ -1,31 +1,47 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import type { FullAnalysis, AnalogySuggestion, BrokenBridgeReport, HybridSolution, ImpactProblem, ProblemStructure, DiscoveredMechanism, CompletedStructure, PredictedBridge, WikiMechanism } from "@/lib/analogy-engine";
+import type {
+  FullAnalysis,
+  AnalogySuggestion,
+  BrokenBridgeReport,
+  HybridSolution,
+  ImpactProblem,
+  ProblemStructure,
+} from "@/lib/analogy-engine";
 import { getCleanPaperUrl } from "@/lib/paper-utils";
 import type { StructuralPattern } from "@/lib/seed-data";
 import SolutionVisualizer from "@/components/SolutionVisualizer";
+import IsomorphismGraph from "@/components/IsomorphismGraph";
+import StructureCompletionDiagram from "@/components/StructureCompletionDiagram";
 import styles from "./analyze.module.css";
 
 /* ══════════════════════════════════════════════
    CONFIDENCE RING — SVG Circular Score
    ══════════════════════════════════════════════ */
 
-function ConfidenceRing({ value, size = 64, label }: { value: number; size?: number; label?: string }) {
+function ConfidenceRing({
+  value,
+  size = 64,
+  label,
+}: {
+  value: number;
+  size?: number;
+  label?: string;
+}) {
   const radius = (size - 8) / 2;
   const circumference = 2 * Math.PI * radius;
   const [animatedValue, setAnimatedValue] = useState(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => setAnimatedValue(value), 100);
+    const timer = setTimeout(() => setAnimatedValue(value), 80);
     return () => clearTimeout(timer);
   }, [value]);
 
-  const strokeDashoffset = circumference - (animatedValue * circumference);
+  const strokeDashoffset = circumference - animatedValue * circumference;
   const percentage = Math.round(value * 100);
 
-  // Color based on value
   const getColor = () => {
     if (value >= 0.8) return "var(--accent-green)";
     if (value >= 0.6) return "var(--accent-cyan)";
@@ -36,7 +52,6 @@ function ConfidenceRing({ value, size = 64, label }: { value: number; size?: num
   return (
     <div className={styles.confidenceRing}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        {/* Background ring */}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -45,7 +60,6 @@ function ConfidenceRing({ value, size = 64, label }: { value: number; size?: num
           stroke="rgba(255,255,255,0.06)"
           strokeWidth="4"
         />
-        {/* Progress ring */}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -57,11 +71,13 @@ function ConfidenceRing({ value, size = 64, label }: { value: number; size?: num
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ transition: "stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1)" }}
+          style={{ transition: "stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)" }}
         />
       </svg>
       <div className={styles.confidenceValue}>
-        <span className={styles.confidencePercent} style={{ color: getColor() }}>{percentage}%</span>
+        <span className={styles.confidencePercent} style={{ color: getColor() }}>
+          {percentage}%
+        </span>
         {label && <span className={styles.confidenceLabel}>{label}</span>}
       </div>
     </div>
@@ -69,391 +85,203 @@ function ConfidenceRing({ value, size = 64, label }: { value: number; size?: num
 }
 
 /* ══════════════════════════════════════════════
-   EXPORT BUTTON — Copy analysis to clipboard
+   EXPORT BUTTON — Clean Markdown Copy & Download
    ══════════════════════════════════════════════ */
+
+function escapeMdCell(value: string): string {
+  return (value || "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
+}
+
+function buildMarkdownReport(analysis: FullAnalysis): string {
+  const bestMatch = analysis.analogies.reduce((acc, a) => Math.max(acc, a.overallStrength), 0);
+  const lines: string[] = [
+    "# BridgeMind Cross-Domain Analysis Report",
+    "",
+    `> **Problem:** ${analysis.problem}`,
+    `> **Abstract Pattern:** ${analysis.structure.abstractPattern}`,
+    `> **Best Match Strength:** ${Math.round(bestMatch * 100)}%`,
+    "",
+    "---",
+    "",
+    "## 1. Executive Summary",
+    "",
+    analysis.structure.summary,
+    "",
+    `**Synthesized Solution:** ${analysis.hybridSolution.name} — ${analysis.hybridSolution.description}`,
+    "",
+    "## 2. Structural Extraction",
+    "",
+    `Extracted **${analysis.structure.elements.length}** structural elements:`,
+    "",
+    "| Type | Element | Role in System |",
+    "| :--- | :--- | :--- |",
+    ...analysis.structure.elements.map(
+      (el) => `| \`${el.type}\` | ${escapeMdCell(el.name)} | ${escapeMdCell(el.description)} |`
+    ),
+    "",
+    `## 3. Cross-Domain Analogies (${analysis.analogies.length})`,
+    "",
+  ];
+
+  analysis.analogies.forEach((a, i) => {
+    const cleanUrl = getCleanPaperUrl(a.sourceSystem, a.url);
+    lines.push(
+      `### ${i + 1}. ${a.analogyName || a.sourceSystem} (${a.sourceDomain}) — ${Math.round(a.overallStrength * 100)}% match`,
+      "",
+      `- **Source System:** ${a.sourceSystem}`,
+      `- **Reference:** ${cleanUrl}`,
+      "",
+      a.explanation,
+      "",
+      "| Your Problem | Analogous Domain | Strength | Rationale |",
+      "| :--- | :--- | :---: | :--- |",
+      ...a.mappings.map(
+        (m) =>
+          `| ${escapeMdCell(m.targetNode)} | ${escapeMdCell(m.sourceNode)} | ${Math.round(m.strength * 100)}% | ${escapeMdCell(m.reason)} |`
+      ),
+      "",
+      "**Transferable Solutions:**",
+      ...a.transferableSolutions.map((s) => `- ${s}`),
+      ""
+    );
+  });
+
+  if (analysis.brokenBridgeReports.length > 0) {
+    const report = analysis.brokenBridgeReports[0];
+    lines.push(
+      "## 4. Broken Bridge & Adaptation Analysis",
+      "",
+      `- **Direct Transfers (${report.directTransfers.length}):** ${report.directTransfers.map((d) => d.element).join(", ") || "None"}`,
+      `- **Adapted Transfers (${report.adaptedTransfers.length}):** ${report.adaptedTransfers.map((d) => d.element).join(", ") || "None"}`,
+      `- **Structural Breaks (${report.failures.length}):** ${report.failures.map((f) => `${f.breakPoint} (${f.severity})`).join(", ") || "None"}`,
+      ""
+    );
+    if (report.failures.length > 0) {
+      report.failures.forEach((f) => {
+        lines.push(`- **${f.breakPoint}** (${f.severity}): ${f.reason} *Innovation:* ${f.innovation}`);
+      });
+      lines.push("");
+    }
+  }
+
+  lines.push(
+    "## 5. Hybrid Solution",
+    "",
+    `### ${analysis.hybridSolution.name}`,
+    "",
+    analysis.hybridSolution.synthesis,
+    "",
+    "**Contributing Components:**",
+    ...analysis.hybridSolution.components.map(
+      (c) => `- **${c.sourceDomain}** — *${c.principle}*: ${c.contribution}`
+    ),
+    "",
+    "**Key Risks:**",
+    ...analysis.hybridSolution.risks.map((r) => `- ${r}`),
+    "",
+    "**Testing Recommendations:**",
+    ...analysis.hybridSolution.testingRecommendations.map((t) => `- ${t}`),
+    ""
+  );
+
+  if (analysis.impactProblems.length > 0) {
+    lines.push(
+      `## 6. Same-Structure Global Problems (${analysis.impactProblems.length})`,
+      "",
+      "| Problem | Domain | Status | Impact | Similarity | Feasibility |",
+      "| :--- | :--- | :--- | :--- | :---: | :---: |",
+      ...analysis.impactProblems.map(
+        (p) =>
+          `| ${escapeMdCell(p.title)} | ${escapeMdCell(p.domain)} | ${p.status} | ${p.socialImpact} | ${Math.round(p.structuralSimilarity * 100)}% | ${Math.round(p.transferFeasibility * 100)}% |`
+      ),
+      ""
+    );
+  }
+
+  if (analysis.matchedPattern) {
+    lines.push(
+      `## 7. Universal Pattern Match (#${analysis.matchedPattern.number}: ${analysis.matchedPattern.name})`,
+      "",
+      analysis.matchedPattern.abstractDescription,
+      ""
+    );
+  }
+
+  lines.push("---", "*Generated by BridgeMind Universal Analogy Engine*");
+  return lines.join("\n");
+}
 
 function ExportButton({ analysis }: { analysis: FullAnalysis }) {
   const [copied, setCopied] = useState(false);
 
-  const handleExport = async () => {
-    const lines: string[] = [
-      "═══ UNIVERSAL ANALOGY ENGINE — ANALYSIS REPORT ═══",
-      "",
-      `PROBLEM: ${analysis.problem}`,
-      "",
-      "── STRUCTURAL EXTRACTION ──",
-      `Summary: ${analysis.structure.summary}`,
-      `Abstract Pattern: ${analysis.structure.abstractPattern}`,
-      "",
-      `Elements (${analysis.structure.elements.length}):`,
-      ...analysis.structure.elements.map(el => `  • [${el.type}] ${el.name}: ${el.description}`),
-      "",
-      `── CROSS-DOMAIN ANALOGIES (${analysis.analogies.length}) ──`,
-      ...analysis.analogies.map((a, i) => [
-        `\n${i + 1}. ${a.sourceSystem} (${a.sourceDomain}) — ${Math.round(a.overallStrength * 100)}% match`,
-        `   ${a.explanation}`,
-        `   Mappings:`,
-        ...a.mappings.map(m => `     ${m.sourceNode} → ${m.targetNode} (${Math.round(m.strength * 100)}%)`),
-        `   Transferable Solutions:`,
-        ...a.transferableSolutions.map(s => `     • ${s}`),
-      ]).flat(),
-      "",
-      "── HYBRID SOLUTION ──",
-      `Name: ${analysis.hybridSolution.name}`,
-      `Description: ${analysis.hybridSolution.description}`,
-      `Synthesis: ${analysis.hybridSolution.synthesis}`,
-      "",
-      `── GLOBAL IMPACT PROBLEMS (${analysis.impactProblems.length}) ──`,
-      ...analysis.impactProblems.map(p => `  • [${p.status}] ${p.title} (${p.domain}) — ${Math.round(p.structuralSimilarity * 100)}% similar`),
-      "",
-      analysis.matchedPattern ? `── MATCHED PATTERN: #${analysis.matchedPattern.number} ${analysis.matchedPattern.name} ──` : "",
-      "",
-      "Generated by Universal Analogy Engine",
-    ];
-
+  const handleCopyMarkdown = async () => {
+    const markdown = buildMarkdownReport(analysis);
     try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(markdown);
     } catch {
-      // Fallback
       const textarea = document.createElement("textarea");
-      textarea.value = lines.join("\n");
+      textarea.value = markdown;
       document.body.appendChild(textarea);
       textarea.select();
       document.execCommand("copy");
       document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownloadMarkdown = () => {
+    const markdown = buildMarkdownReport(analysis);
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bridgemind-analysis-report.md";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
-    <button className={styles.exportBtn} onClick={handleExport} title="Copy analysis to clipboard">
-      {copied ? (
-        <>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" strokeWidth="2">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          Copied!
-        </>
-      ) : (
-        <>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" />
-            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-          </svg>
-          Export
-        </>
-      )}
-    </button>
-  );
-}
-
-/* ══════════════════════════════════════════════
-   ISOMORPHISM GRAPH — 2D Canvas Visualization
-   ══════════════════════════════════════════════ */
-
-function IsomorphismGraph({ analogy }: { analogy: AnalogySuggestion }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [hoveredMapping, setHoveredMapping] = useState<number | null>(null);
-  const [selectedMapping, setSelectedMapping] = useState<number | null>(null);
-  const nodesRef = useRef<{ source: { x: number; y: number }[]; target: { x: number; y: number }[] }>({ source: [], target: [] });
-  const animFrameRef = useRef<number | null>(null);
-  const progressRef = useRef(0);
-
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const w = canvas.width / 2; // scaled by 2 in CSS layout
-    const h = canvas.height / 2;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const mappings = analogy.mappings;
-    const sourceX = w * 0.22;
-    const targetX = w * 0.78;
-    const nodeStartY = 50;
-    const nodeGap = (h - 100) / Math.max(mappings.length - 1, 1);
-
-    const sourceNodes: { x: number; y: number }[] = [];
-    const targetNodes: { x: number; y: number }[] = [];
-
-    mappings.forEach((_, i) => {
-      const y = nodeStartY + i * nodeGap;
-      sourceNodes.push({ x: sourceX, y });
-      targetNodes.push({ x: targetX, y });
-    });
-
-    nodesRef.current = { source: sourceNodes, target: targetNodes };
-
-    // Draw connection lines
-    mappings.forEach((mapping, i) => {
-      const isHovered = hoveredMapping === i;
-      const isSelected = selectedMapping === i;
-      const isActive = isHovered || isSelected;
-
-      const gradient = ctx.createLinearGradient(sourceNodes[i].x, 0, targetNodes[i].x, 0);
-      if (isActive) {
-        gradient.addColorStop(0, `rgba(0, 229, 255, 0.9)`);
-        gradient.addColorStop(0.5, `rgba(168, 85, 247, 0.9)`);
-        gradient.addColorStop(1, `rgba(77, 124, 255, 0.9)`);
-      } else {
-        const opacity = 0.15 + mapping.strength * 0.25;
-        gradient.addColorStop(0, `rgba(0, 229, 255, ${opacity})`);
-        gradient.addColorStop(1, `rgba(77, 124, 255, ${opacity})`);
-      }
-
-      ctx.beginPath();
-      ctx.moveTo(sourceNodes[i].x + 8, sourceNodes[i].y);
-      const midX = (sourceNodes[i].x + targetNodes[i].x) / 2;
-      ctx.bezierCurveTo(midX, sourceNodes[i].y, midX, targetNodes[i].y, targetNodes[i].x - 8, targetNodes[i].y);
-      ctx.strokeStyle = gradient;
-      ctx.lineWidth = isActive ? 3 : 1.5;
-      ctx.stroke();
-
-      // Flow particles along the bezier curve
-      const particleCount = isActive ? 3 : 2;
-      for (let p = 0; p < particleCount; p++) {
-        const t = (progressRef.current + (p / particleCount) + i * 0.15) % 1;
-        const p0x = sourceNodes[i].x + 8;
-        const p0y = sourceNodes[i].y;
-        const p1x = midX;
-        const p1y = sourceNodes[i].y;
-        const p2x = midX;
-        const p2y = targetNodes[i].y;
-        const p3x = targetNodes[i].x - 8;
-        const p3y = targetNodes[i].y;
-
-        const px = (1 - t) ** 3 * p0x + 3 * (1 - t) ** 2 * t * p1x + 3 * (1 - t) * t ** 2 * p2x + t ** 3 * p3x;
-        const py = (1 - t) ** 3 * p0y + 3 * (1 - t) ** 2 * t * p1y + 3 * (1 - t) * t ** 2 * p2y + t ** 3 * p3y;
-
-        ctx.beginPath();
-        ctx.arc(px, py, isActive ? 3.5 : 2, 0, Math.PI * 2);
-        ctx.fillStyle = isActive ? "rgba(0, 229, 255, 1)" : "rgba(0, 229, 255, 0.7)";
-        ctx.fill();
-
-        if (isActive) {
-          ctx.beginPath();
-          ctx.arc(px, py, 6, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(0, 229, 255, 0.2)";
-          ctx.fill();
-        }
-      }
-
-      // Strength indicator at midpoint
-      if (isActive) {
-        const midY = (sourceNodes[i].y + targetNodes[i].y) / 2;
-        ctx.font = "600 11px Inter";
-        ctx.fillStyle = "rgba(0, 229, 255, 0.95)";
-        ctx.textAlign = "center";
-        ctx.fillText(`${Math.round(mapping.strength * 100)}%`, midX, midY - 8);
-      }
-    });
-
-    // Draw source nodes
-    mappings.forEach((mapping, i) => {
-      const isActive = hoveredMapping === i || selectedMapping === i;
-      const node = sourceNodes[i];
-
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, isActive ? 7 : 5, 0, Math.PI * 2);
-      ctx.fillStyle = isActive ? "rgba(0, 229, 255, 0.9)" : "rgba(0, 229, 255, 0.5)";
-      ctx.fill();
-
-      if (isActive) {
-        ctx.beginPath();
-        ctx.arc(node.x, node.y, 12, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(0, 229, 255, 0.3)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
-      ctx.font = isActive ? "600 12px Inter" : "400 11px Inter";
-      ctx.fillStyle = isActive ? "#e8eaf6" : "rgba(154, 160, 184, 0.9)";
-      ctx.textAlign = "right";
-      ctx.fillText(mapping.sourceNode, node.x - 18, node.y + 4);
-    });
-
-    // Draw target nodes
-    mappings.forEach((mapping, i) => {
-      const isActive = hoveredMapping === i || selectedMapping === i;
-      const node = targetNodes[i];
-
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, isActive ? 7 : 5, 0, Math.PI * 2);
-      ctx.fillStyle = isActive ? "rgba(77, 124, 255, 0.9)" : "rgba(77, 124, 255, 0.5)";
-      ctx.fill();
-
-      if (isActive) {
-        ctx.beginPath();
-        ctx.arc(node.x, node.y, 12, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(77, 124, 255, 0.3)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
-      ctx.font = isActive ? "600 12px Inter" : "400 11px Inter";
-      ctx.fillStyle = isActive ? "#e8eaf6" : "rgba(154, 160, 184, 0.9)";
-      ctx.textAlign = "left";
-      ctx.fillText(mapping.targetNode, node.x + 18, node.y + 4);
-    });
-
-    // Domain labels
-    ctx.font = "700 13px Outfit";
-    ctx.fillStyle = "rgba(0, 229, 255, 0.7)";
-    ctx.textAlign = "center";
-    ctx.fillText(analogy.sourceDomain, sourceX, 25);
-
-    ctx.fillStyle = "rgba(77, 124, 255, 0.7)";
-    ctx.fillText("Your Problem", targetX, 25);
-  }, [analogy, hoveredMapping, selectedMapping]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * 2;
-    canvas.height = rect.height * 2;
-    const ctx = canvas.getContext("2d");
-    if (ctx) ctx.scale(2, 2);
-
-    let lastTime = performance.now();
-    const animate = (time: number) => {
-      const dt = (time - lastTime) / 1000;
-      lastTime = time;
-      progressRef.current = (progressRef.current + dt * 0.25) % 1;
-      draw();
-      animFrameRef.current = requestAnimationFrame(animate);
-    };
-
-    animFrameRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    };
-  }, [draw]);
-
-  useEffect(() => {
-    draw();
-  }, [draw, hoveredMapping, selectedMapping]);
-
-  const handleCanvasMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const { source, target } = nodesRef.current;
-    let found = -1;
-
-    for (let i = 0; i < source.length; i++) {
-      const distS = Math.sqrt((x - source[i].x) ** 2 + (y - source[i].y) ** 2);
-      const distT = Math.sqrt((x - target[i].x) ** 2 + (y - target[i].y) ** 2);
-      if (distS < 25 || distT < 25) {
-        found = i;
-        break;
-      }
-    }
-
-    setHoveredMapping(found >= 0 ? found : null);
-  };
-
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const { source, target } = nodesRef.current;
-    let found = -1;
-
-    for (let i = 0; i < source.length; i++) {
-      const distS = Math.sqrt((x - source[i].x) ** 2 + (y - source[i].y) ** 2);
-      const distT = Math.sqrt((x - target[i].x) ** 2 + (y - target[i].y) ** 2);
-      if (distS < 25 || distT < 25) {
-        found = i;
-        break;
-      }
-    }
-
-    setSelectedMapping(found >= 0 ? (found === selectedMapping ? null : found) : null);
-  };
-
-  return (
-    <div className={styles.isoGraph}>
-      <div className={styles.isoHeader}>
-        <h3 className={styles.isoTitle}>
-          <span className={styles.isoDot} style={{ background: "var(--accent-cyan)" }} />
-          {analogy.sourceSystem}
-          <span className={styles.isoArrow}>⟷</span>
-          <span className={styles.isoDot} style={{ background: "var(--accent-blue)" }} />
-          Your Problem
-        </h3>
-        {analogy.url && (
-          <a
-            href={analogy.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.3rem",
-              fontSize: "0.8rem",
-              color: "#00e5ff",
-              textDecoration: "none",
-              background: "rgba(0, 229, 255, 0.1)",
-              padding: "0.3rem 0.65rem",
-              borderRadius: "6px",
-              border: "1px solid rgba(0, 229, 255, 0.3)",
-              fontWeight: 600,
-              whiteSpace: "nowrap"
-            }}
-          >
-            <span>View Paper</span> ↗
-          </a>
-        )}
-        <div className={styles.isoStrength}>
-          <span>Match Strength</span>
-          <div className={styles.strengthMeter}>
-            <div className={styles.strengthFill} style={{ width: `${analogy.overallStrength * 100}%` }} />
-          </div>
-          <span className={styles.strengthValue}>{Math.round(analogy.overallStrength * 100)}%</span>
-        </div>
-      </div>
-
-      <canvas
-        ref={canvasRef}
-        className={styles.isoCanvas}
-        onMouseMove={handleCanvasMove}
-        onClick={handleCanvasClick}
-        onMouseLeave={() => setHoveredMapping(null)}
-      />
-
-      {selectedMapping !== null && analogy.mappings[selectedMapping] && (
-        <div className={styles.mappingReason}>
-          <div className={styles.mappingReasonHeader}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12" y2="8" />
+    <div className={styles.exportActions}>
+      <button
+        type="button"
+        className={styles.exportBtn}
+        onClick={handleCopyMarkdown}
+        title="Copy structured Markdown report to clipboard"
+      >
+        {copied ? (
+          <>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" strokeWidth="2">
+              <polyline points="20 6 9 17 4 12" />
             </svg>
-            Why this mapping?
-          </div>
-          <p>{analogy.mappings[selectedMapping].reason}</p>
-        </div>
-      )}
+            Copied MD
+          </>
+        ) : (
+          <>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" />
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            </svg>
+            Copy MD
+          </>
+        )}
+      </button>
+      <button
+        type="button"
+        className={styles.exportBtn}
+        onClick={handleDownloadMarkdown}
+        title="Download report as .md file"
+      >
+        ⬇ .md
+      </button>
     </div>
   );
 }
 
 /* ══════════════════════════════════════════════
-   5-PART DETAILED ANALOGY BREAKDOWN PANEL
+   DETAILED ANALOGY BREAKDOWN (Progressive Disclosure)
    ══════════════════════════════════════════════ */
 
 function DetailedAnalogyBreakdown({ analogy }: { analogy: AnalogySuggestion }) {
@@ -462,14 +290,12 @@ function DetailedAnalogyBreakdown({ analogy }: { analogy: AnalogySuggestion }) {
   return (
     <div className={styles.analogyAccordion}>
       <button
+        type="button"
         className={`${styles.analogyAccordionToggle} ${isOpen ? styles.analogyAccordionToggleOpen : ""}`}
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsOpen(!isOpen);
-        }}
+        onClick={() => setIsOpen(!isOpen)}
       >
         <span className={styles.analogyAccordionLabel}>
-          {isOpen ? "Hide Details" : "View Details"}
+          {isOpen ? "Hide Research Deep-Dive" : "Show Research Deep-Dive (Problem, Root Mechanism & Structural Comparison)"}
         </span>
         <span className={`${styles.analogyAccordionChevron} ${isOpen ? styles.analogyAccordionChevronOpen : ""}`}>
           ›
@@ -478,18 +304,14 @@ function DetailedAnalogyBreakdown({ analogy }: { analogy: AnalogySuggestion }) {
 
       <div className={`${styles.analogyAccordionContent} ${isOpen ? styles.analogyAccordionContentOpen : ""}`}>
         <div className={styles.detailedAnalogyBreakdown}>
-          {/* 1. Target Research Problem Context */}
           <div className={styles.breakdownBox}>
             <div className={styles.breakdownHeader}>
               <span className={styles.breakdownIcon}>🎯</span>
               <span>What Problem Was Solved ({analogy.sourceDomain})</span>
             </div>
-            <p className={styles.breakdownText}>
-              {analogy.targetProblem || analogy.explanation}
-            </p>
+            <p className={styles.breakdownText}>{analogy.targetProblem || analogy.explanation}</p>
           </div>
 
-          {/* 2. Root Mechanism */}
           {analogy.problemMechanism && (
             <div className={styles.breakdownBox}>
               <div className={styles.breakdownHeader}>
@@ -500,7 +322,6 @@ function DetailedAnalogyBreakdown({ analogy }: { analogy: AnalogySuggestion }) {
             </div>
           )}
 
-          {/* 3. Source Domain Solution */}
           {analogy.targetSolution && (
             <div className={styles.breakdownBox}>
               <div className={styles.breakdownHeader}>
@@ -511,7 +332,6 @@ function DetailedAnalogyBreakdown({ analogy }: { analogy: AnalogySuggestion }) {
             </div>
           )}
 
-          {/* 4. Why The Two Problems Match */}
           {analogy.structuralComparison && (
             <div className={styles.breakdownBox}>
               <div className={styles.breakdownHeader}>
@@ -522,22 +342,10 @@ function DetailedAnalogyBreakdown({ analogy }: { analogy: AnalogySuggestion }) {
             </div>
           )}
 
-          {/* 5. How To Apply This To Your Problem */}
-          {analogy.detailedTransferSolution && (
-            <div className={styles.breakdownBoxHighlight}>
-              <div className={styles.breakdownHeaderHighlight}>
-                <span className={styles.breakdownIcon}>🚀</span>
-                <span>How To Apply This To Your Problem</span>
-              </div>
-              <div className={styles.breakdownTextHighlight}>
-                {analogy.detailedTransferSolution}
-              </div>
-            </div>
-          )}
-
-          {/* Research Paper Link Button */}
-          <div style={{ marginTop: "1rem", paddingTop: "0.75rem", borderTop: "1px solid rgba(255, 255, 255, 0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
-            <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>📄 Research Paper: <strong>{analogy.sourceSystem}</strong></span>
+          <div className={styles.paperFooterRow}>
+            <span className={styles.paperFooterLabel}>
+              📄 Source Paper: <strong>{analogy.sourceSystem}</strong>
+            </span>
             <a
               href={getCleanPaperUrl(analogy.sourceSystem, analogy.url)}
               target="_blank"
@@ -554,10 +362,12 @@ function DetailedAnalogyBreakdown({ analogy }: { analogy: AnalogySuggestion }) {
 }
 
 /* ══════════════════════════════════════════════
-   STRUCTURAL EXTRACTION PANEL
+   STRUCTURAL EXTRACTION PANEL (Progressive Disclosure)
    ══════════════════════════════════════════════ */
 
 function StructurePanel({ structure }: { structure: ProblemStructure }) {
+  const [showAllElements, setShowAllElements] = useState(false);
+
   const typeColors: Record<string, string> = {
     entity: "cyan",
     constraint: "amber",
@@ -580,25 +390,32 @@ function StructurePanel({ structure }: { structure: ProblemStructure }) {
     risk: "⚠",
   };
 
+  const visibleElements = showAllElements ? structure.elements : structure.elements.slice(0, 4);
+
   return (
     <div className={styles.structPanel}>
-      <h3 className={styles.panelTitle}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" strokeWidth="2">
-          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
-          <line x1="12" y1="22" x2="12" y2="15.5" />
-          <polyline points="22 8.5 12 15.5 2 8.5" />
-        </svg>
-        Structural Extraction
-      </h3>
-      <p className={styles.structSummary}>{structure.summary}</p>
-
-      <div className={styles.structAbstract}>
-        <span className={styles.structAbstractLabel}>Abstract Pattern:</span>
-        <span className={styles.structAbstractValue}>{structure.abstractPattern}</span>
+      <div className={styles.panelHeaderSplit}>
+        <h3 className={styles.panelTitle} style={{ marginBottom: 0 }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" strokeWidth="2">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
+            <line x1="12" y1="22" x2="12" y2="15.5" />
+            <polyline points="22 8.5 12 15.5 2 8.5" />
+          </svg>
+          Extracted Problem Structure ({structure.elements.length} elements)
+        </h3>
+        {structure.elements.length > 4 && (
+          <button
+            type="button"
+            className={styles.inlineLinkBtn}
+            onClick={() => setShowAllElements((prev) => !prev)}
+          >
+            {showAllElements ? "Show fewer" : `Show all ${structure.elements.length}`}
+          </button>
+        )}
       </div>
 
-      <div className={styles.elementGrid}>
-        {structure.elements.map((el, i) => (
+      <div className={styles.elementGrid} style={{ marginTop: "14px" }}>
+        {visibleElements.map((el, i) => (
           <div key={i} className={styles.element}>
             <div className={styles.elementHeader}>
               <span className={styles.elementIcon}>{typeIcons[el.type] || "•"}</span>
@@ -618,13 +435,14 @@ function StructurePanel({ structure }: { structure: ProblemStructure }) {
    ══════════════════════════════════════════════ */
 
 function BrokenBridgePanel({ report }: { report: BrokenBridgeReport }) {
-  const [expandedSection, setExpandedSection] = useState<string | null>("direct");
+  const [expandedSection, setExpandedSection] = useState<string | null>("failures");
 
   const toggleSection = (id: string) => {
     setExpandedSection(expandedSection === id ? null : id);
   };
 
-  const totalItems = report.directTransfers.length + report.adaptedTransfers.length + report.failures.length;
+  const totalItems =
+    report.directTransfers.length + report.adaptedTransfers.length + report.failures.length;
 
   return (
     <div className={styles.bridgePanel}>
@@ -635,7 +453,6 @@ function BrokenBridgePanel({ report }: { report: BrokenBridgeReport }) {
         Broken Bridge Analysis
       </h3>
 
-      {/* Severity Summary Bar */}
       <div className={styles.severitySummary}>
         <div className={styles.severityBar}>
           {totalItems > 0 && (
@@ -671,9 +488,9 @@ function BrokenBridgePanel({ report }: { report: BrokenBridgeReport }) {
         </div>
       </div>
 
-      {/* Direct Transfers */}
       <div className={styles.bridgeSection}>
         <button
+          type="button"
           className={`${styles.bridgeSectionTitle} ${styles.bridgeSectionToggle}`}
           onClick={() => toggleSection("direct")}
         >
@@ -682,17 +499,18 @@ function BrokenBridgePanel({ report }: { report: BrokenBridgeReport }) {
           <span className={styles.bridgeCount}>{report.directTransfers.length}</span>
           <span className={`${styles.bridgeChevron} ${expandedSection === "direct" ? styles.bridgeChevronOpen : ""}`}>›</span>
         </button>
-        {expandedSection === "direct" && report.directTransfers.map((t, i) => (
-          <div key={i} className={styles.bridgeItem}>
-            <span className={styles.bridgeItemName}>{t.element}</span>
-            <span className={styles.bridgeItemDesc}>{t.explanation}</span>
-          </div>
-        ))}
+        {expandedSection === "direct" &&
+          report.directTransfers.map((t, i) => (
+            <div key={i} className={styles.bridgeItem}>
+              <span className={styles.bridgeItemName}>{t.element}</span>
+              <span className={styles.bridgeItemDesc}>{t.explanation}</span>
+            </div>
+          ))}
       </div>
 
-      {/* Adapted Transfers */}
       <div className={styles.bridgeSection}>
         <button
+          type="button"
           className={`${styles.bridgeSectionTitle} ${styles.bridgeSectionToggle}`}
           onClick={() => toggleSection("adapted")}
         >
@@ -701,18 +519,19 @@ function BrokenBridgePanel({ report }: { report: BrokenBridgeReport }) {
           <span className={styles.bridgeCount}>{report.adaptedTransfers.length}</span>
           <span className={`${styles.bridgeChevron} ${expandedSection === "adapted" ? styles.bridgeChevronOpen : ""}`}>›</span>
         </button>
-        {expandedSection === "adapted" && report.adaptedTransfers.map((t, i) => (
-          <div key={i} className={styles.bridgeItem}>
-            <span className={styles.bridgeItemName}>{t.element}</span>
-            <span className={styles.bridgeItemDesc}>{t.adaptation}</span>
-            <span className={styles.bridgeRisk}>Risk: {t.risk}</span>
-          </div>
-        ))}
+        {expandedSection === "adapted" &&
+          report.adaptedTransfers.map((t, i) => (
+            <div key={i} className={styles.bridgeItem}>
+              <span className={styles.bridgeItemName}>{t.element}</span>
+              <span className={styles.bridgeItemDesc}>{t.adaptation}</span>
+              <span className={styles.bridgeRisk}>Risk: {t.risk}</span>
+            </div>
+          ))}
       </div>
 
-      {/* Failures */}
       <div className={styles.bridgeSection}>
         <button
+          type="button"
           className={`${styles.bridgeSectionTitle} ${styles.bridgeSectionToggle}`}
           onClick={() => toggleSection("failures")}
         >
@@ -721,27 +540,28 @@ function BrokenBridgePanel({ report }: { report: BrokenBridgeReport }) {
           <span className={styles.bridgeCount}>{report.failures.length}</span>
           <span className={`${styles.bridgeChevron} ${expandedSection === "failures" ? styles.bridgeChevronOpen : ""}`}>›</span>
         </button>
-        {expandedSection === "failures" && report.failures.map((f, i) => (
-          <div key={i} className={`${styles.bridgeItem} ${styles.bridgeFailure}`}>
-            <div className={styles.bridgeFailHeader}>
-              <span className={styles.bridgeItemName}>{f.breakPoint}</span>
-              <span className={`tag tag-${f.severity === "high" ? "red" : f.severity === "medium" ? "amber" : "blue"}`}>
-                {f.severity}
-              </span>
+        {expandedSection === "failures" &&
+          report.failures.map((f, i) => (
+            <div key={i} className={`${styles.bridgeItem} ${styles.bridgeFailure}`}>
+              <div className={styles.bridgeFailHeader}>
+                <span className={styles.bridgeItemName}>{f.breakPoint}</span>
+                <span className={`tag tag-${f.severity === "high" ? "red" : f.severity === "medium" ? "amber" : "blue"}`}>
+                  {f.severity}
+                </span>
+              </div>
+              <span className={styles.bridgeItemDesc}>{f.reason}</span>
+              <div className={styles.bridgeInnovation}>
+                <span className={styles.bridgeInnovationLabel}>💡 Innovation at the break:</span>
+                <span>{f.innovation}</span>
+              </div>
             </div>
-            <span className={styles.bridgeItemDesc}>{f.reason}</span>
-            <div className={styles.bridgeInnovation}>
-              <span className={styles.bridgeInnovationLabel}>💡 Innovation at the break:</span>
-              <span>{f.innovation}</span>
-            </div>
-          </div>
-        ))}
+          ))}
       </div>
 
-      {/* Innovation Opportunities */}
       {report.innovationOpportunities.length > 0 && (
         <div className={styles.bridgeSection}>
           <button
+            type="button"
             className={`${styles.bridgeSectionTitle} ${styles.bridgeSectionToggle}`}
             onClick={() => toggleSection("innovation")}
           >
@@ -769,7 +589,8 @@ function BrokenBridgePanel({ report }: { report: BrokenBridgeReport }) {
 
 function HybridPanel({ solution }: { solution: HybridSolution }) {
   const domainColors = ["cyan", "purple", "amber", "green", "blue"];
-  const [expandedComponent, setExpandedComponent] = useState<number | null>(null);
+  const [expandedComponent, setExpandedComponent] = useState<number | null>(0);
+  const [showTestingDetails, setShowTestingDetails] = useState(false);
 
   return (
     <div className={styles.hybridPanel}>
@@ -785,7 +606,6 @@ function HybridPanel({ solution }: { solution: HybridSolution }) {
       <div className={styles.hybridName}>{solution.name}</div>
       <p className={styles.hybridDesc}>{solution.description}</p>
 
-      {/* Domain Contribution Bar */}
       <div className={styles.domainContribBar}>
         {solution.components.map((comp, i) => (
           <div
@@ -794,7 +614,7 @@ function HybridPanel({ solution }: { solution: HybridSolution }) {
             style={{
               flex: 1,
               background: `var(--accent-${domainColors[i % domainColors.length]})`,
-              opacity: expandedComponent === i ? 1 : 0.6,
+              opacity: expandedComponent === i ? 1 : 0.65,
             }}
             title={comp.sourceDomain}
           />
@@ -802,7 +622,15 @@ function HybridPanel({ solution }: { solution: HybridSolution }) {
       </div>
       <div className={styles.domainContribLabels}>
         {solution.components.map((comp, i) => (
-          <span key={i} style={{ color: `var(--accent-${domainColors[i % domainColors.length]})`, flex: 1, textAlign: "center", fontSize: "0.65rem" }}>
+          <span
+            key={i}
+            style={{
+              color: `var(--accent-${domainColors[i % domainColors.length]})`,
+              flex: 1,
+              textAlign: "center",
+              fontSize: "0.68rem",
+            }}
+          >
             {comp.sourceDomain}
           </span>
         ))}
@@ -813,6 +641,7 @@ function HybridPanel({ solution }: { solution: HybridSolution }) {
         {solution.components.map((comp, i) => (
           <button
             key={i}
+            type="button"
             className={`${styles.hybridComponent} ${expandedComponent === i ? styles.hybridComponentExpanded : ""}`}
             onClick={() => setExpandedComponent(expandedComponent === i ? null : i)}
           >
@@ -835,32 +664,88 @@ function HybridPanel({ solution }: { solution: HybridSolution }) {
         <p>{solution.synthesis}</p>
       </div>
 
-      <div className={styles.hybridRisks}>
-        <h4>⚠ Risks</h4>
-        <ul>
-          {solution.risks.map((risk, i) => (
-            <li key={i}>{risk}</li>
-          ))}
-        </ul>
-      </div>
+      <button
+        type="button"
+        className={styles.inlineLinkBtn}
+        onClick={() => setShowTestingDetails((prev) => !prev)}
+      >
+        {showTestingDetails
+          ? "Hide Risks & Pilot Validation ▲"
+          : `View Risks (${solution.risks.length}) & Testing Plan (${solution.testingRecommendations.length}) ▼`}
+      </button>
 
-      <div className={styles.hybridTesting}>
-        <h4>🧪 Testing Recommendations</h4>
-        <ul>
-          {solution.testingRecommendations.map((rec, i) => (
-            <li key={i}>{rec}</li>
-          ))}
-        </ul>
-      </div>
+      {showTestingDetails && (
+        <div className={styles.hybridExtraGrid}>
+          <div className={styles.hybridRisks}>
+            <h4>⚠ Risks</h4>
+            <ul>
+              {solution.risks.map((risk, i) => (
+                <li key={i}>{risk}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={styles.hybridTesting}>
+            <h4>🧪 Testing Recommendations</h4>
+            <ul>
+              {solution.testingRecommendations.map((rec, i) => (
+                <li key={i}>{rec}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 /* ══════════════════════════════════════════════
-   IMPACT PROBLEM FINDER
+   IMPACT PROBLEM FINDER (Dynamic Data from Analysis)
    ══════════════════════════════════════════════ */
 
-function ImpactPanel({ problems }: { problems: ImpactProblem[] }) {
+function buildImpactTransferDetails(problem: ImpactProblem, analysis: FullAnalysis) {
+  const topAnalogy = analysis.analogies[0];
+  const matchedComponent =
+    analysis.hybridSolution.components.find(
+      (c) => c.sourceDomain.toLowerCase() === problem.domain.toLowerCase()
+    ) || analysis.hybridSolution.components[0];
+
+  const keyElements = analysis.structure.elements
+    .filter((e) => e.type === "bottleneck" || e.type === "constraint" || e.type === "feedback" || e.type === "flow")
+    .slice(0, 3)
+    .map((e) => e.name);
+
+  const elementPhrase =
+    keyElements.length > 0
+      ? keyElements.join(", ")
+      : analysis.structure.keywords.slice(0, 3).join(", ");
+
+  const patternLabel =
+    analysis.matchedPattern?.name || analysis.structure.abstractPattern || "shared structural dynamics";
+
+  const similarityPct = Math.round(problem.structuralSimilarity * 100);
+
+  const whyMaps = elementPhrase
+    ? `${similarityPct}% structural alignment under "${patternLabel}", driven by shared ${elementPhrase} dynamics.`
+    : `${similarityPct}% structural alignment via "${patternLabel}" across ${problem.domain}.`;
+
+  const recommendedStep = matchedComponent
+    ? `Apply ${matchedComponent.sourceDomain}'s "${matchedComponent.principle}" (${matchedComponent.contribution}) to address "${problem.title}".`
+    : topAnalogy?.transferableSolutions?.[0]
+    ? `Adapt ${topAnalogy.sourceDomain}'s mechanism: ${topAnalogy.transferableSolutions[0]}`
+    : analysis.hybridSolution.testingRecommendations[0] ||
+      `Pilot ${analysis.hybridSolution.name} in ${problem.domain} and benchmark against current throughput.`;
+
+  return { whyMaps, recommendedStep };
+}
+
+function ImpactPanel({
+  problems,
+  analysis,
+}: {
+  problems: ImpactProblem[];
+  analysis: FullAnalysis;
+}) {
   const statusColors: Record<string, string> = {
     solved: "green",
     "partially-solved": "amber",
@@ -895,65 +780,69 @@ function ImpactPanel({ problems }: { problems: ImpactProblem[] }) {
       <div className={styles.impactHeaderSummary}>
         <div>
           <p className={styles.impactSubtitle}>
-            These high-impact challenges share the exact same structural pattern as your problem.
-            Solutions transferred from your system can directly address them.
+            High-impact challenges sharing the &ldquo;{analysis.structure.abstractPattern}&rdquo; pattern.
+            Solutions from {analysis.hybridSolution.name} can transfer directly to these domains.
           </p>
         </div>
         <div className={styles.impactSummaryBadge}>
           <span className={styles.impactSummaryNum}>{avgFeasibility}%</span>
-          <span className={styles.impactSummaryText}>Avg Transfer Feasibility</span>
+          <span className={styles.impactSummaryText}>Avg Feasibility</span>
         </div>
       </div>
 
       <div className={styles.impactGrid}>
-        {problems.map((problem, i) => (
-          <div
-            key={i}
-            className={`${styles.impactCard} ${expandedIndex === i ? styles.impactCardExpanded : ""}`}
-          >
-            <div className={styles.impactCardHeader}>
-              <span className={styles.impactTitle}>{problem.title}</span>
-              <div className={styles.impactTags}>
-                <span className={`tag tag-${statusColors[problem.status]}`}>
-                  {problem.status.replace("-", " ")}
-                </span>
-                <span className={`tag tag-${impactColors[problem.socialImpact]}`}>
-                  {problem.socialImpact} impact
-                </span>
-              </div>
-            </div>
-
-            <div className={styles.impactDomain}>{problem.domain}</div>
-            <p className={styles.impactDesc}>{problem.description}</p>
-
-            <div className={styles.impactRings}>
-              <ConfidenceRing value={problem.structuralSimilarity} size={54} label="Similarity" />
-              <ConfidenceRing value={problem.transferFeasibility} size={54} label="Feasibility" />
-            </div>
-
-            <div className={styles.impactScale}>{problem.scale}</div>
-
-            <button
-              className={styles.impactExpandBtn}
-              onClick={() => setExpandedIndex(expandedIndex === i ? null : i)}
+        {problems.map((problem, i) => {
+          const { whyMaps, recommendedStep } = buildImpactTransferDetails(problem, analysis);
+          return (
+            <div
+              key={i}
+              className={`${styles.impactCard} ${expandedIndex === i ? styles.impactCardExpanded : ""}`}
             >
-              {expandedIndex === i ? "Hide Transfer Details ▲" : "View Transfer Details ▼"}
-            </button>
-
-            {expandedIndex === i && (
-              <div className={styles.impactDetails}>
-                <div className={styles.impactDetailItem}>
-                  <span className={styles.impactDetailLabel}>Why structure maps:</span>
-                  <p>Shares identical flow dynamics, bottleneck points, and regulatory feedback loops.</p>
-                </div>
-                <div className={styles.impactDetailItem}>
-                  <span className={styles.impactDetailLabel}>Recommended Transfer Step:</span>
-                  <p>Adapt the hybrid mechanism to re-route resource allocation under peak demand spikes.</p>
+              <div className={styles.impactCardHeader}>
+                <span className={styles.impactTitle}>{problem.title}</span>
+                <div className={styles.impactTags}>
+                  <span className={`tag tag-${statusColors[problem.status] || "blue"}`}>
+                    {problem.status.replace("-", " ")}
+                  </span>
+                  <span className={`tag tag-${impactColors[problem.socialImpact] || "amber"}`}>
+                    {problem.socialImpact} impact
+                  </span>
                 </div>
               </div>
-            )}
-          </div>
-        ))}
+
+              <div className={styles.impactDomain}>{problem.domain}</div>
+              <p className={styles.impactDesc}>{problem.description}</p>
+
+              <div className={styles.impactRings}>
+                <ConfidenceRing value={problem.structuralSimilarity} size={54} label="Similarity" />
+                <ConfidenceRing value={problem.transferFeasibility} size={54} label="Feasibility" />
+              </div>
+
+              <div className={styles.impactScale}>{problem.scale}</div>
+
+              <button
+                type="button"
+                className={styles.impactExpandBtn}
+                onClick={() => setExpandedIndex(expandedIndex === i ? null : i)}
+              >
+                {expandedIndex === i ? "Hide Transfer Details ▲" : "View Transfer Details ▼"}
+              </button>
+
+              {expandedIndex === i && (
+                <div className={styles.impactDetails}>
+                  <div className={styles.impactDetailItem}>
+                    <span className={styles.impactDetailLabel}>Why structure maps:</span>
+                    <p>{whyMaps}</p>
+                  </div>
+                  <div className={styles.impactDetailItem}>
+                    <span className={styles.impactDetailLabel}>Recommended Transfer Step:</span>
+                    <p>{recommendedStep}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -988,7 +877,7 @@ function PatternPanel({ pattern }: { pattern: StructuralPattern }) {
         <div className={styles.patternExamples}>
           {pattern.examples.slice(0, 6).map((ex, i) => (
             <div key={i} className={styles.patternExample}>
-              <span className={`tag tag-cyan`}>{ex.domain}</span>
+              <span className="tag tag-cyan">{ex.domain}</span>
               <span className={styles.patternExProblem}>{ex.problem}</span>
             </div>
           ))}
@@ -1017,10 +906,10 @@ function MechanismPanel({ mechanism }: { mechanism: NonNullable<FullAnalysis["di
   const chainTypeColors: Record<string, string> = {
     "positive-feedback": "red",
     "negative-feedback": "green",
-    "cascade": "amber",
-    "buffered": "blue",
-    "linear": "cyan",
-    "cyclic": "purple",
+    cascade: "amber",
+    buffered: "blue",
+    linear: "cyan",
+    cyclic: "purple",
   };
 
   return (
@@ -1035,8 +924,7 @@ function MechanismPanel({ mechanism }: { mechanism: NonNullable<FullAnalysis["di
 
       <p className={styles.structSummary}>{mechanism.mechanismSummary}</p>
 
-      {/* Mechanism Signature Overview */}
-      <div className={styles.structAbstract} style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
+      <div className={styles.structAbstract} style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center", flexDirection: "row" }}>
         <span>
           <span className={styles.structAbstractLabel}>Dominant Chain:</span>
           <span className={`tag tag-${chainTypeColors[mechanism.signature.dominantChainType] || "cyan"}`} style={{ marginLeft: "0.3rem" }}>
@@ -1053,33 +941,37 @@ function MechanismPanel({ mechanism }: { mechanism: NonNullable<FullAnalysis["di
         </span>
       </div>
 
-      {/* Role Profile */}
       <div style={{ margin: "1rem 0" }}>
-        <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.5rem" }}>Functional Role Profile</h4>
+        <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.5rem" }}>
+          Functional Role Profile
+        </h4>
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          {Object.entries(mechanism.signature.roleProfile).filter(([,v]) => v > 0).map(([role, count]) => (
-            <span key={role} className="tag tag-cyan" style={{ display: "flex", gap: "0.3rem", alignItems: "center" }}>
-              {role} <strong>×{count}</strong>
-            </span>
-          ))}
+          {Object.entries(mechanism.signature.roleProfile)
+            .filter(([, v]) => v > 0)
+            .map(([role, count]) => (
+              <span key={role} className="tag tag-cyan" style={{ display: "flex", gap: "0.3rem", alignItems: "center" }}>
+                {role} <strong>×{count}</strong>
+              </span>
+            ))}
         </div>
       </div>
 
-      {/* Causal Chains */}
       {mechanism.causalChains.length > 0 && (
-        <div style={{ marginTop: "1.5rem" }}>
+        <div style={{ marginTop: "1.25rem" }}>
           <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.75rem" }}>
             Extracted Causal Chains ({mechanism.causalChains.length})
           </h4>
           {mechanism.causalChains.map((chain, i) => (
-            <div key={i} style={{
-              padding: "0.75rem 1rem",
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: "8px",
-              marginBottom: "0.5rem",
-              cursor: "pointer",
-            }}
+            <div
+              key={i}
+              style={{
+                padding: "0.75rem 1rem",
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.08)",
+                borderRadius: "8px",
+                marginBottom: "0.5rem",
+                cursor: "pointer",
+              }}
               onClick={() => setExpandedChain(expandedChain === i ? null : i)}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -1098,7 +990,9 @@ function MechanismPanel({ mechanism }: { mechanism: NonNullable<FullAnalysis["di
                 <div style={{ marginTop: "0.5rem", paddingTop: "0.5rem", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                   <span style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>Regulators: </span>
                   {chain.regulators.map((r, j) => (
-                    <span key={j} className="tag tag-purple" style={{ marginLeft: "0.25rem" }}>{r}</span>
+                    <span key={j} className="tag tag-purple" style={{ marginLeft: "0.25rem" }}>
+                      {r}
+                    </span>
                   ))}
                 </div>
               )}
@@ -1107,18 +1001,29 @@ function MechanismPanel({ mechanism }: { mechanism: NonNullable<FullAnalysis["di
         </div>
       )}
 
-      {/* Causal Links */}
       {mechanism.causalLinks.length > 0 && (
-        <div style={{ marginTop: "1.5rem" }}>
+        <div style={{ marginTop: "1.25rem" }}>
           <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.75rem" }}>
             Raw Causal Links ({mechanism.causalLinks.length})
           </h4>
           <div className={styles.elementGrid}>
-            {mechanism.causalLinks.slice(0, 12).map((link, i) => (
+            {mechanism.causalLinks.slice(0, 8).map((link, i) => (
               <div key={i} className={styles.element}>
                 <div className={styles.elementHeader}>
-                  <span className={`tag tag-${link.type === "inhibits" || link.type === "degrades" ? "red" : link.type === "amplifies" ? "amber" : "green"}`}>{link.type}</span>
-                  <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.4)" }}>{Math.round(link.confidence * 100)}%</span>
+                  <span
+                    className={`tag tag-${
+                      link.type === "inhibits" || link.type === "degrades"
+                        ? "red"
+                        : link.type === "amplifies"
+                        ? "amber"
+                        : "green"
+                    }`}
+                  >
+                    {link.type}
+                  </span>
+                  <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.4)" }}>
+                    {Math.round(link.confidence * 100)}%
+                  </span>
                 </div>
                 <span className={styles.elementName}>{link.cause}</span>
                 <span style={{ color: "rgba(255,255,255,0.3)", fontSize: "0.75rem" }}>→ {link.effect}</span>
@@ -1128,10 +1033,11 @@ function MechanismPanel({ mechanism }: { mechanism: NonNullable<FullAnalysis["di
         </div>
       )}
 
-      {/* Fingerprint */}
       <div style={{ marginTop: "1rem", padding: "0.5rem 0.75rem", background: "rgba(0,229,255,0.05)", borderRadius: "6px", border: "1px solid rgba(0,229,255,0.15)" }}>
         <span style={{ fontSize: "0.72rem", color: "rgba(0,229,255,0.7)", fontWeight: 600 }}>MECHANISM FINGERPRINT: </span>
-        <code style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.6)" }}>{mechanism.signature.abstractFingerprint}</code>
+        <code style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.6)" }}>
+          {mechanism.signature.abstractFingerprint}
+        </code>
       </div>
     </div>
   );
@@ -1141,7 +1047,15 @@ function MechanismPanel({ mechanism }: { mechanism: NonNullable<FullAnalysis["di
    STRUCTURAL COMPLETION PANEL (V2)
    ══════════════════════════════════════════════ */
 
-function CompletionPanel({ completion }: { completion: NonNullable<FullAnalysis["structuralCompletion"]> }) {
+function CompletionPanel({
+  completion,
+  analogies,
+}: {
+  completion: NonNullable<FullAnalysis["structuralCompletion"]>;
+  analogies: AnalogySuggestion[];
+}) {
+  const [showRawDetails, setShowRawDetails] = useState(false);
+
   const severityColors: Record<string, string> = {
     critical: "red",
     important: "amber",
@@ -1158,36 +1072,55 @@ function CompletionPanel({ completion }: { completion: NonNullable<FullAnalysis[
         Structural Completion
       </h3>
 
-      {/* Completeness Score */}
-      <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", marginBottom: "1.5rem" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", marginBottom: "1.25rem", flexWrap: "wrap" }}>
         <ConfidenceRing value={completion.completenessScore} size={80} label="Completeness" />
         <div>
-          <div className={styles.structAbstract}>
+          <div className={styles.structAbstract} style={{ marginBottom: "6px" }}>
             <span className={styles.structAbstractLabel}>Archetype Match:</span>
             <span className={styles.structAbstractValue}> {completion.archetypeMatch}</span>
           </div>
-          <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.5)", marginTop: "0.25rem" }}>
-            {completion.gaps.length} gap{completion.gaps.length !== 1 ? "s" : ""} detected · {completion.inferredElements.length} element{completion.inferredElements.length !== 1 ? "s" : ""} inferred
+          <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.6)", marginTop: "0.25rem" }}>
+            {completion.gaps.length} gap{completion.gaps.length !== 1 ? "s" : ""} detected ·{" "}
+            {completion.inferredElements.length} element{completion.inferredElements.length !== 1 ? "s" : ""} inferred
           </p>
         </div>
       </div>
 
-      {/* Structural Gaps */}
-      {completion.gaps.length > 0 && (
-        <div style={{ marginBottom: "1.5rem" }}>
+      {/* Visual A <-> a / D <-> ? Alignment Diagram */}
+      <StructureCompletionDiagram completion={completion} analogies={analogies} />
+
+      {(completion.gaps.length > 0 || completion.inferredElements.length > 0) && (
+        <div style={{ marginTop: "1rem" }}>
+          <button
+            type="button"
+            className={styles.inlineLinkBtn}
+            onClick={() => setShowRawDetails((prev) => !prev)}
+          >
+            {showRawDetails
+              ? "Hide Detailed Gap & Inference List ▲"
+              : `View Detailed Gap & Inference List (${completion.gaps.length + completion.inferredElements.length}) ▼`}
+          </button>
+        </div>
+      )}
+
+      {showRawDetails && completion.gaps.length > 0 && (
+        <div style={{ marginTop: "1rem", marginBottom: "1.25rem" }}>
           <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.75rem" }}>
             🔍 Detected Gaps
           </h4>
           {completion.gaps.map((gap, i) => (
-            <div key={i} style={{
-              padding: "0.75rem 1rem",
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: "8px",
-              marginBottom: "0.5rem",
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.3rem" }}>
-                <span className={`tag tag-${severityColors[gap.severity]}`}>{gap.severity}</span>
+            <div
+              key={i}
+              style={{
+                padding: "0.75rem 1rem",
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.08)",
+                borderRadius: "8px",
+                marginBottom: "0.5rem",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.3rem", flexWrap: "wrap" }}>
+                <span className={`tag tag-${severityColors[gap.severity] || "blue"}`}>{gap.severity}</span>
                 <span style={{ fontWeight: 600, color: "rgba(255,255,255,0.9)", fontSize: "0.85rem" }}>
                   Missing: {gap.missingSlot}
                 </span>
@@ -1204,8 +1137,7 @@ function CompletionPanel({ completion }: { completion: NonNullable<FullAnalysis[
         </div>
       )}
 
-      {/* Inferred Elements */}
-      {completion.inferredElements.length > 0 && (
+      {showRawDetails && completion.inferredElements.length > 0 && (
         <div>
           <h4 style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", marginBottom: "0.75rem" }}>
             💡 Inferred Missing Elements
@@ -1215,18 +1147,15 @@ function CompletionPanel({ completion }: { completion: NonNullable<FullAnalysis[
               <div key={i} className={styles.element} style={{ borderColor: "rgba(16, 185, 129, 0.2)" }}>
                 <div className={styles.elementHeader}>
                   <span className="tag tag-green">{el.type}</span>
-                  <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.4)" }}>{Math.round(el.confidence * 100)}%</span>
+                  <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.4)" }}>
+                    {Math.round(el.confidence * 100)}%
+                  </span>
                 </div>
                 <span className={styles.elementName}>{el.name}</span>
                 <span className={styles.elementDesc}>{el.description}</span>
                 <p style={{ fontSize: "0.72rem", color: "rgba(168,85,247,0.8)", margin: "0.3rem 0 0 0", fontStyle: "italic" }}>
                   {el.rationale}
                 </p>
-                {el.sourcePattern && (
-                  <span style={{ fontSize: "0.68rem", color: "rgba(255,255,255,0.3)" }}>
-                    From pattern: {el.sourcePattern}
-                  </span>
-                )}
               </div>
             ))}
           </div>
@@ -1266,8 +1195,8 @@ function PredictionsPanel({ predictions }: { predictions: NonNullable<FullAnalys
         Predicted Undiscovered Bridges
       </h3>
 
-      <p className={styles.impactSubtitle}>
-        These domain pairs share deep structural similarity but have zero or few existing analogies — high potential for novel discoveries.
+      <p className={styles.impactSubtitle} style={{ marginBottom: "1rem" }}>
+        Domain pairs sharing deep structural similarity with few existing analogies — high potential for novel cross-domain inventions.
       </p>
 
       <div className={styles.impactGrid}>
@@ -1281,7 +1210,7 @@ function PredictionsPanel({ predictions }: { predictions: NonNullable<FullAnalys
                 {pred.domainA} ⟷ {pred.domainB}
               </span>
               <div className={styles.impactTags}>
-                <span className={`tag tag-${impactColors[pred.potentialImpact]}`}>
+                <span className={`tag tag-${impactColors[pred.potentialImpact] || "blue"}`}>
                   {impactIcons[pred.potentialImpact]} {pred.potentialImpact}
                 </span>
               </div>
@@ -1296,6 +1225,7 @@ function PredictionsPanel({ predictions }: { predictions: NonNullable<FullAnalys
             <p className={styles.impactDesc}>{pred.suggestedMechanismTransfer}</p>
 
             <button
+              type="button"
               className={styles.impactExpandBtn}
               onClick={() => setExpandedIdx(expandedIdx === i ? null : i)}
             >
@@ -1309,34 +1239,23 @@ function PredictionsPanel({ predictions }: { predictions: NonNullable<FullAnalys
                     <span className={styles.impactDetailLabel}>Shared Patterns:</span>
                     <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.3rem" }}>
                       {pred.sharedPatterns.map((p, j) => (
-                        <span key={j} className="tag tag-cyan">{p}</span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {pred.uniquePatternsA.length > 0 && (
-                  <div className={styles.impactDetailItem}>
-                    <span className={styles.impactDetailLabel}>Unique to {pred.domainA} (transfer → {pred.domainB}):</span>
-                    <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.3rem" }}>
-                      {pred.uniquePatternsA.map((p, j) => (
-                        <span key={j} className="tag tag-amber">{p}</span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {pred.uniquePatternsB.length > 0 && (
-                  <div className={styles.impactDetailItem}>
-                    <span className={styles.impactDetailLabel}>Unique to {pred.domainB} (transfer → {pred.domainA}):</span>
-                    <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.3rem" }}>
-                      {pred.uniquePatternsB.map((p, j) => (
-                        <span key={j} className="tag tag-green">{p}</span>
+                        <span key={j} className="tag tag-cyan">
+                          {p}
+                        </span>
                       ))}
                     </div>
                   </div>
                 )}
                 <div className={styles.impactDetailItem}>
                   <span className={styles.impactDetailLabel}>Domain Distance:</span>
-                  <p>{Math.round(pred.domainDistance * 100)}% — {pred.domainDistance > 0.6 ? "Very distant fields, high invention potential" : pred.domainDistance > 0.3 ? "Moderately distant, good transfer potential" : "Close fields, incremental insights"}</p>
+                  <p>
+                    {Math.round(pred.domainDistance * 100)}% —{" "}
+                    {pred.domainDistance > 0.6
+                      ? "Very distant fields, high invention potential"
+                      : pred.domainDistance > 0.3
+                      ? "Moderately distant, good transfer potential"
+                      : "Close fields, incremental insights"}
+                  </p>
                 </div>
               </div>
             )}
@@ -1356,34 +1275,23 @@ function LoadingState() {
     "Extracting problem structure...",
     "Identifying entities, constraints, and flows...",
     "Discovering causal mechanisms...",
-    "Building mechanism signature...",
     "Searching across 15+ knowledge domains...",
-    "Finding structural matches in biology...",
-    "Finding structural matches in engineering...",
-    "Finding structural matches in ecology...",
     "Computing isomorphic mappings...",
     "Analyzing broken bridges...",
-    "Running structural completion...",
-    "Predicting undiscovered bridges...",
-    "Fetching Wikipedia enrichment...",
     "Synthesizing hybrid solution...",
-    "Compiling analysis report...",
   ];
 
   const [currentStep, setCurrentStep] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(12);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentStep((prev) => {
-        if (prev < steps.length - 1) return prev + 1;
-        return prev;
-      });
-      setProgress((prev) => Math.min(prev + 8 + Math.random() * 5, 100));
-    }, 400);
+      setCurrentStep((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
+      setProgress((prev) => Math.min(prev + 12 + Math.random() * 5, 96));
+    }, 320);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [steps.length]);
 
   return (
     <div className={styles.loading}>
@@ -1405,9 +1313,7 @@ function LoadingState() {
             key={i}
             className={`${styles.loadingStep} ${i === currentStep ? styles.loadingStepActive : styles.loadingStepDone}`}
           >
-            <span className={styles.loadingStepIcon}>
-              {i < currentStep ? "✓" : i === currentStep ? "◌" : "○"}
-            </span>
+            <span className={styles.loadingStepIcon}>{i < currentStep ? "✓" : "◌"}</span>
             {step}
           </div>
         ))}
@@ -1424,7 +1330,9 @@ export default function AnalyzePage() {
   const [analysis, setAnalysis] = useState<FullAnalysis | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<string>("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "graph" | "solution" | "synthesis" | "impact" | "diagnostics">("overview");
+  const [diagSubTab, setDiagSubTab] = useState<"mechanism" | "completion" | "predictions">("mechanism");
+  const [showPatternInImpact, setShowPatternInImpact] = useState(false);
   const [selectedAnalogyIdx, setSelectedAnalogyIdx] = useState(0);
   const router = useRouter();
 
@@ -1438,20 +1346,19 @@ export default function AnalyzePage() {
     const fetchAnalysis = async () => {
       setIsLoading(true);
       try {
-        // Add a deliberate delay for the loading animation
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-
-        const res = await fetch("/api/analyze", {
+        const minWait = new Promise((resolve) => setTimeout(resolve, 900));
+        const resPromise = fetch("/api/analyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ problem }),
         });
 
+        const [, res] = await Promise.all([minWait, resPromise]);
         if (!res.ok) throw new Error("Analysis failed");
 
-        const data = await res.json();
+        const data: FullAnalysis = await res.json();
         setAnalysis(data);
-      } catch (err) {
+      } catch {
         setError("Failed to analyze problem. Please try again.");
       } finally {
         setIsLoading(false);
@@ -1475,7 +1382,7 @@ export default function AnalyzePage() {
         <div className={styles.error}>
           <h2>Analysis Error</h2>
           <p>{error || "No analysis data available."}</p>
-          <button className="btn-primary" onClick={() => router.push("/")}>
+          <button type="button" className="btn-primary" onClick={() => router.push("/")}>
             Try Again
           </button>
         </div>
@@ -1483,46 +1390,44 @@ export default function AnalyzePage() {
     );
   }
 
-  const tabs = [
+  const selectedAnalogy = analysis.analogies[selectedAnalogyIdx] || analysis.analogies[0];
+  const bestStrength = analysis.analogies.reduce((acc, a) => Math.max(acc, a.overallStrength), 0);
+
+  const tabs: { id: typeof activeTab; label: string; icon: string }[] = [
     { id: "overview", label: "Overview", icon: "◎" },
-    { id: "graph", label: "Isomorphism Graph", icon: "⬡" },
-    { id: "bridge", label: "Broken Bridge", icon: "⊗" },
-    { id: "hybrid", label: "Hybrid Solution", icon: "⚡" },
+    { id: "graph", label: "Isomorphic Graph", icon: "⬡" },
+    { id: "solution", label: "Solution & Flow", icon: "💡" },
+    { id: "synthesis", label: "Hybrid & Risks", icon: "⚡" },
     { id: "impact", label: "Global Impact", icon: "🌍" },
-    { id: "pattern", label: "Pattern Match", icon: "📐" },
-    { id: "mechanism", label: "Mechanism", icon: "⚙️" },
-    { id: "completion", label: "Completion", icon: "🧩" },
-    { id: "predictions", label: "Predictions", icon: "🔮" },
+    { id: "diagnostics", label: "Deep Diagnostics", icon: "🧩" },
   ];
 
   return (
     <main className={styles.main}>
       {/* ── Top Bar ── */}
       <div className={styles.topBar}>
-        <button className={styles.backBtn} onClick={() => router.push("/")}>
+        <button type="button" className={styles.backBtn} onClick={() => router.push("/")}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="15 18 9 12 15 6" />
           </svg>
           New Analysis
         </button>
-        <div className={styles.topBarProblem}>
-          {analysis.problem.length > 80
-            ? analysis.problem.substring(0, 80) + "..."
-            : analysis.problem}
+        <div className={styles.topBarProblem} title={analysis.problem}>
+          {analysis.problem}
         </div>
         <div className={styles.topBarActions}>
-          <span style={{ fontSize: "0.75rem", background: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.4)", color: "#34d399", padding: "0.3rem 0.65rem", borderRadius: "12px", display: "inline-flex", alignItems: "center", gap: "0.4rem", fontWeight: 600 }}>
-            <span>⚡</span> Mapped Analogies Auto-Updated
-          </span>
           <ExportButton analysis={analysis} />
         </div>
       </div>
 
-      {/* ── Tab Navigation ── */}
-      <div className={styles.tabBar}>
+      {/* ── Focused 5-Tab Navigation ── */}
+      <div className={styles.tabBar} role="tablist" aria-label="Analysis sections">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
             className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ""}`}
             onClick={() => setActiveTab(tab.id)}
           >
@@ -1536,282 +1441,396 @@ export default function AnalyzePage() {
       <div className={styles.content}>
         {activeTab === "overview" && (
           <div className={styles.overview}>
-            {/* Quick Stats Row */}
-            <div className={styles.quickStats}>
-              <div className={styles.quickStatItem}>
-                <ConfidenceRing
-                  value={analysis.analogies.reduce((acc, a) => Math.max(acc, a.overallStrength), 0)}
-                  size={72}
-                  label="Best Match"
-                />
-              </div>
-              <div className={styles.quickStatItem}>
-                <ConfidenceRing
-                  value={analysis.analogies.length / 5}
-                  size={72}
-                  label="Coverage"
-                />
-              </div>
-              <div className={styles.quickStatItem}>
-                <div className={styles.quickStatText}>
-                  <span className={styles.quickStatNumber}>{analysis.analogies.length}</span>
-                  <span className={styles.quickStatLabel}>Analogies</span>
+            {/* 1. Executive Summary Hero */}
+            <section className={styles.execSummaryCard}>
+              <div className={styles.execMain}>
+                <div className={styles.execMetaRow}>
+                  <span className="tag tag-cyan">Executive Summary</span>
+                  <span className={styles.execPatternPill}>{analysis.structure.abstractPattern}</span>
                 </div>
-              </div>
-              <div className={styles.quickStatItem}>
-                <div className={styles.quickStatText}>
-                  <span className={styles.quickStatNumber}>{analysis.structure.elements.length}</span>
-                  <span className={styles.quickStatLabel}>Elements</span>
-                </div>
-              </div>
-              <div className={styles.quickStatItem}>
-                <div className={styles.quickStatText}>
-                  <span className={styles.quickStatNumber}>{analysis.impactProblems.length}</span>
-                  <span className={styles.quickStatLabel}>Impact Problems</span>
-                </div>
-              </div>
-            </div>
+                <h1 className={styles.execProblemTitle}>{analysis.problem}</h1>
+                <p className={styles.execSummaryText}>{analysis.structure.summary}</p>
 
-            {/* V2 Engine Summary Cards */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem", marginBottom: "1.5rem" }}>
-              <div
-                style={{ padding: "1rem", background: analysis.discoveredMechanism ? "rgba(168,85,247,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${analysis.discoveredMechanism ? "rgba(168,85,247,0.3)" : "rgba(255,255,255,0.08)"}`, borderRadius: "10px", cursor: "pointer" }}
-                onClick={() => setActiveTab("mechanism")}
-              >
-                <div style={{ fontSize: "0.72rem", color: "rgba(168,85,247,0.9)", fontWeight: 700, textTransform: "uppercase" as const, marginBottom: "0.3rem" }}>⚙️ Mechanism</div>
-                {analysis.discoveredMechanism ? (
-                  <>
-                    <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>{analysis.discoveredMechanism.causalChains.length}</div>
-                    <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>causal chains · {analysis.discoveredMechanism.causalLinks.length} links</div>
-                  </>
-                ) : (
-                  <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>No data</div>
+                {selectedAnalogy && (
+                  <div className={styles.execHighlightBox}>
+                    <span className={styles.execHighlightLabel}>
+                      Top Recommended Transfer ({selectedAnalogy.sourceDomain})
+                    </span>
+                    <p className={styles.execHighlightText}>{selectedAnalogy.explanation}</p>
+                  </div>
                 )}
-              </div>
-              <div
-                style={{ padding: "1rem", background: analysis.structuralCompletion ? "rgba(16,185,129,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${analysis.structuralCompletion ? "rgba(16,185,129,0.3)" : "rgba(255,255,255,0.08)"}`, borderRadius: "10px", cursor: "pointer" }}
-                onClick={() => setActiveTab("completion")}
-              >
-                <div style={{ fontSize: "0.72rem", color: "rgba(16,185,129,0.9)", fontWeight: 700, textTransform: "uppercase" as const, marginBottom: "0.3rem" }}>🧩 Completion</div>
-                {analysis.structuralCompletion ? (
-                  <>
-                    <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>{Math.round(analysis.structuralCompletion.completenessScore * 100)}%</div>
-                    <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>{analysis.structuralCompletion.gaps.length} gaps · {analysis.structuralCompletion.inferredElements.length} inferred</div>
-                  </>
-                ) : (
-                  <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>No data</div>
-                )}
-              </div>
-              <div
-                style={{ padding: "1rem", background: analysis.predictedBridges && analysis.predictedBridges.length > 0 ? "rgba(245,158,11,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${analysis.predictedBridges && analysis.predictedBridges.length > 0 ? "rgba(245,158,11,0.3)" : "rgba(255,255,255,0.08)"}`, borderRadius: "10px", cursor: "pointer" }}
-                onClick={() => setActiveTab("predictions")}
-              >
-                <div style={{ fontSize: "0.72rem", color: "rgba(245,158,11,0.9)", fontWeight: 700, textTransform: "uppercase" as const, marginBottom: "0.3rem" }}>🔮 Predictions</div>
-                {analysis.predictedBridges && analysis.predictedBridges.length > 0 ? (
-                  <>
-                    <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>{analysis.predictedBridges.length}</div>
-                    <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>novel bridges predicted</div>
-                  </>
-                ) : (
-                  <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>No data</div>
-                )}
-              </div>
-              <div
-                style={{ padding: "1rem", background: analysis.wikiEnrichment ? "rgba(56,189,248,0.08)" : "rgba(255,255,255,0.03)", border: `1px solid ${analysis.wikiEnrichment ? "rgba(56,189,248,0.3)" : "rgba(255,255,255,0.08)"}`, borderRadius: "10px" }}
-              >
-                <div style={{ fontSize: "0.72rem", color: "rgba(56,189,248,0.9)", fontWeight: 700, textTransform: "uppercase" as const, marginBottom: "0.3rem" }}>📚 Wikipedia</div>
-                {analysis.wikiEnrichment ? (
-                  <>
-                    <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "#fff" }}>{analysis.wikiEnrichment.title}</div>
-                    <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)" }}>{analysis.wikiEnrichment.relatedConcepts?.length || 0} related concepts</div>
-                  </>
-                ) : (
-                  <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>No enrichment</div>
-                )}
-              </div>
-            </div>
 
-            {/* Structure Panel */}
+                <div className={styles.execActionsRow}>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => setActiveTab("solution")}
+                    style={{ padding: "9px 18px", fontSize: "0.84rem" }}
+                  >
+                    Open Solution Flow →
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setActiveTab("synthesis")}
+                    style={{ padding: "9px 18px", fontSize: "0.84rem" }}
+                  >
+                    Hybrid &amp; Risks ({analysis.brokenBridgeReports[0]?.failures.length || 0} breaks)
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.execMetricsCol}>
+                <ConfidenceRing value={bestStrength} size={84} label="Best Match" />
+                <div className={styles.execMiniStats}>
+                  <div className={styles.execMiniStat}>
+                    <strong>{analysis.analogies.length}</strong>
+                    <span>Analogies</span>
+                  </div>
+                  <div className={styles.execMiniStat}>
+                    <strong>{analysis.structure.elements.length}</strong>
+                    <span>Elements</span>
+                  </div>
+                  <div className={styles.execMiniStat}>
+                    <strong>{analysis.impactProblems.length}</strong>
+                    <span>Impact Cases</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 2. Interactive Visual Mapping right on Overview */}
+            {selectedAnalogy && (
+              <section className={styles.visualMappingSection}>
+                <div className={styles.sectionHeaderRow}>
+                  <div>
+                    <h2 className={styles.panelTitle} style={{ marginBottom: "4px" }}>
+                      Isomorphic Visual Mapping
+                    </h2>
+                    <p className={styles.sectionHint}>
+                      Select an analogy match below to compare your problem&apos;s structure with another domain.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.analogySelector}>
+                  {analysis.analogies.map((a, i) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      className={`${styles.analogySelectorBtn} ${
+                        i === selectedAnalogyIdx ? styles.analogySelectorActive : ""
+                      }`}
+                      onClick={() => setSelectedAnalogyIdx(i)}
+                    >
+                      <span className="tag tag-cyan">{a.sourceDomain}</span>
+                      <span>{a.analogyName || a.sourceSystem}</span>
+                      <span className={styles.selectorPct}>{Math.round(a.overallStrength * 100)}%</span>
+                    </button>
+                  ))}
+                </div>
+
+                <IsomorphismGraph
+                  analogy={selectedAnalogy}
+                  structure={analysis.structure}
+                  mechanism={analysis.discoveredMechanism}
+                  compact
+                />
+              </section>
+            )}
+
+            {/* 3. Progressive Disclosure: Structure & Diagnostics Links */}
             <StructurePanel structure={analysis.structure} />
 
-            {/* Analogy Cards */}
-            <div className={styles.analogySection}>
-              <h3 className={styles.panelTitle}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" strokeWidth="2">
-                  <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-                </svg>
-                Cross-Domain Analogies Found
-              </h3>
-              <div className={styles.analogyCards}>
-                {analysis.analogies.map((analogy, i) => (
-                  <div
-                    key={analogy.id}
-                    className={`${styles.analogyCard} ${selectedAnalogyIdx === i ? styles.analogyCardActive : ""}`}
-                    onClick={() => {
-                      setSelectedAnalogyIdx(i);
-                      setActiveTab("graph");
-                    }}
-                  >
-                    <div className={styles.analogyCardHeader}>
-                      <span className={`tag tag-cyan`}>{analogy.sourceDomain}</span>
-                      <span className={styles.analogyStrength}>
-                        {Math.round(analogy.overallStrength * 100)}%
-                      </span>
-                    </div>
-                    <h4 className={styles.analogyShortName}>{analogy.analogyName || analogy.sourceSystem}</h4>
-                    {analogy.analogyName && (
-                      <div className={styles.analogySubtitle}>{analogy.sourceSystem}</div>
-                    )}
-
-                    <div className={styles.analogyCardMappings}>
-                      {analogy.mappings.slice(0, 3).map((m, j) => (
-                        <div key={j} className={styles.miniMapping}>
-                          <span>{m.sourceNode}</span>
-                          <span className={styles.miniArrow}>→</span>
-                          <span>{m.targetNode}</span>
-                        </div>
-                      ))}
-                      {analogy.mappings.length > 3 && (
-                        <span className={styles.moreText}>
-                          +{analogy.mappings.length - 3} more mappings
-                        </span>
-                      )}
-                    </div>
-                    <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem", flexWrap: "wrap" }}>
-                      <button
-                        className={styles.viewGraphBtn}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedAnalogyIdx(i);
-                          setActiveTab("graph");
-                        }}
-                      >
-                        View Isomorphism Graph →
-                      </button>
-                      <a
-                        href={getCleanPaperUrl(analogy.sourceSystem, analogy.url)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.paperBtn}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        📄 Open Paper ↗
-                      </a>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <div className={styles.diagnosticsPreviewRow}>
+              <button
+                type="button"
+                className={styles.diagPreviewCard}
+                onClick={() => {
+                  setDiagSubTab("mechanism");
+                  setActiveTab("diagnostics");
+                }}
+              >
+                <span className={styles.diagPreviewTitle}>⚙️ Mechanism</span>
+                <span className={styles.diagPreviewVal}>
+                  {analysis.discoveredMechanism
+                    ? `${analysis.discoveredMechanism.causalChains.length} causal chains`
+                    : "Inspect causal model"}
+                </span>
+              </button>
+              <button
+                type="button"
+                className={styles.diagPreviewCard}
+                onClick={() => {
+                  setDiagSubTab("completion");
+                  setActiveTab("diagnostics");
+                }}
+              >
+                <span className={styles.diagPreviewTitle}>🧩 Completeness</span>
+                <span className={styles.diagPreviewVal}>
+                  {analysis.structuralCompletion
+                    ? analysis.structuralCompletion.gaps.length > 0
+                      ? `${Math.round(analysis.structuralCompletion.completenessScore * 100)}% · ? ${analysis.structuralCompletion.gaps[0].missingSlot} missing`
+                      : `${Math.round(analysis.structuralCompletion.completenessScore * 100)}% · Complete`
+                    : "View structural gaps"}
+                </span>
+              </button>
+              <button
+                type="button"
+                className={styles.diagPreviewCard}
+                onClick={() => {
+                  setDiagSubTab("predictions");
+                  setActiveTab("diagnostics");
+                }}
+              >
+                <span className={styles.diagPreviewTitle}>🔮 Novel Bridges</span>
+                <span className={styles.diagPreviewVal}>
+                  {analysis.predictedBridges?.length
+                    ? `${analysis.predictedBridges.length} undiscovered pairs`
+                    : "View predictions"}
+                </span>
+              </button>
+              <button
+                type="button"
+                className={styles.diagPreviewCard}
+                onClick={() => setActiveTab("impact")}
+              >
+                <span className={styles.diagPreviewTitle}>🌍 Global Impact</span>
+                <span className={styles.diagPreviewVal}>
+                  {analysis.impactProblems.length} isomorphic problems
+                </span>
+              </button>
             </div>
           </div>
         )}
 
-        {activeTab === "graph" && analysis.analogies[selectedAnalogyIdx] && (
+        {activeTab === "graph" && selectedAnalogy && (
           <div className={styles.graphTab}>
-            {/* Analogy Selector */}
+            <div className={styles.sectionHeaderRow}>
+              <div>
+                <h2 className={styles.panelTitle} style={{ marginBottom: "4px" }}>
+                  Isomorphic Structure Tree
+                </h2>
+                <p className={styles.sectionHint}>
+                  Compare your problem&apos;s hierarchical structure tree ({analysis.structure.elements.length} nodes across functional branches) with the reference analogy tree and inspect each cross-tree bridge.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.inlineLinkBtn}
+                onClick={() => setActiveTab("solution")}
+              >
+                Open Solution &amp; Flow →
+              </button>
+            </div>
+
             <div className={styles.analogySelector}>
               {analysis.analogies.map((a, i) => (
                 <button
                   key={a.id}
-                  className={`${styles.analogySelectorBtn} ${i === selectedAnalogyIdx ? styles.analogySelectorActive : ""}`}
+                  type="button"
+                  className={`${styles.analogySelectorBtn} ${
+                    i === selectedAnalogyIdx ? styles.analogySelectorActive : ""
+                  }`}
                   onClick={() => setSelectedAnalogyIdx(i)}
                 >
-                  <span className={`tag tag-cyan`}>{a.sourceDomain}</span>
-                  {a.analogyName || a.sourceSystem}
+                  <span className="tag tag-cyan">{a.sourceDomain}</span>
+                  <span>{a.analogyName || a.sourceSystem}</span>
+                  <span className={styles.selectorPct}>{Math.round(a.overallStrength * 100)}%</span>
                 </button>
               ))}
             </div>
 
-            {/* Inspiring Research Paper Card */}
-            <div className={styles.paperBannerCard}>
-              <div className={styles.paperBannerInfo}>
-                <span style={{ fontSize: "0.72rem", color: "#38bdf8", fontWeight: 700, textTransform: "uppercase" }}>
-                  📄 Inspiring Research Paper ({analysis.analogies[selectedAnalogyIdx].sourceDomain})
-                </span>
-                <span className={styles.paperBannerTitle}>{analysis.analogies[selectedAnalogyIdx].sourceSystem}</span>
-              </div>
-              <a
-                href={getCleanPaperUrl(analysis.analogies[selectedAnalogyIdx].sourceSystem, analysis.analogies[selectedAnalogyIdx].url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.paperBtn}
-                style={{ padding: "0.6rem 1.2rem", fontSize: "0.85rem" }}
-              >
-                View Published Research Paper ↗
-              </a>
-            </div>
-
-            <IsomorphismGraph analogy={analysis.analogies[selectedAnalogyIdx]} />
-
-            <SolutionVisualizer analogy={analysis.analogies[selectedAnalogyIdx]} />
-
-            <DetailedAnalogyBreakdown analogy={analysis.analogies[selectedAnalogyIdx]} />
-
-            {/* Transferable Solutions */}
-            <div className={styles.transferSolutions}>
-              <h4 className={styles.transferTitle}>Transferable Solutions</h4>
-              {analysis.analogies[selectedAnalogyIdx].transferableSolutions.map((sol, i) => (
-                <div key={i} className={styles.transferItem}>
-                  <span className={styles.transferNum}>{String(i + 1).padStart(2, "0")}</span>
-                  <span>{sol}</span>
-                </div>
-              ))}
-            </div>
+            <IsomorphismGraph
+              analogy={selectedAnalogy}
+              structure={analysis.structure}
+              mechanism={analysis.discoveredMechanism}
+            />
           </div>
         )}
 
-        {activeTab === "bridge" && analysis.brokenBridgeReports.length > 0 && (
-          <BrokenBridgePanel report={analysis.brokenBridgeReports[0]} />
+        {activeTab === "solution" && selectedAnalogy && (
+          <div className={styles.graphTab}>
+            <div className={styles.analogySelector}>
+              {analysis.analogies.map((a, i) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className={`${styles.analogySelectorBtn} ${
+                    i === selectedAnalogyIdx ? styles.analogySelectorActive : ""
+                  }`}
+                  onClick={() => setSelectedAnalogyIdx(i)}
+                >
+                  <span className="tag tag-cyan">{a.sourceDomain}</span>
+                  <span>{a.analogyName || a.sourceSystem}</span>
+                  <span className={styles.selectorPct}>{Math.round(a.overallStrength * 100)}%</span>
+                </button>
+              ))}
+            </div>
+
+            <SolutionVisualizer analogy={selectedAnalogy} />
+
+            <DetailedAnalogyBreakdown analogy={selectedAnalogy} />
+
+            {selectedAnalogy.transferableSolutions?.length > 0 && (
+              <div className={styles.transferSolutions}>
+                <h4 className={styles.transferTitle}>Key Transferable Actions</h4>
+                {selectedAnalogy.transferableSolutions.map((sol, i) => (
+                  <div key={i} className={styles.transferItem}>
+                    <span className={styles.transferNum}>{String(i + 1).padStart(2, "0")}</span>
+                    <span>{sol}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
-        {activeTab === "hybrid" && (
-          <HybridPanel solution={analysis.hybridSolution} />
+        {activeTab === "synthesis" && (
+          <div className={styles.overview}>
+            <HybridPanel solution={analysis.hybridSolution} />
+            {analysis.brokenBridgeReports.length > 0 && (
+              <BrokenBridgePanel report={analysis.brokenBridgeReports[0]} />
+            )}
+          </div>
         )}
 
         {activeTab === "impact" && (
-          <ImpactPanel problems={analysis.impactProblems} />
+          <div className={styles.overview}>
+            <ImpactPanel problems={analysis.impactProblems} analysis={analysis} />
+            {analysis.matchedPattern && (
+              <div>
+                <button
+                  type="button"
+                  className={styles.analogyAccordionToggle}
+                  onClick={() => setShowPatternInImpact((prev) => !prev)}
+                >
+                  <span className={styles.analogyAccordionLabel}>
+                    {showPatternInImpact
+                      ? `Hide Universal Pattern #${analysis.matchedPattern.number}`
+                      : `View Universal Pattern #${analysis.matchedPattern.number}: ${analysis.matchedPattern.name}`}
+                  </span>
+                  <span
+                    className={`${styles.analogyAccordionChevron} ${
+                      showPatternInImpact ? styles.analogyAccordionChevronOpen : ""
+                    }`}
+                  >
+                    ›
+                  </span>
+                </button>
+                {showPatternInImpact && (
+                  <div style={{ marginTop: "12px" }}>
+                    <PatternPanel pattern={analysis.matchedPattern} />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         )}
 
-        {activeTab === "pattern" && analysis.matchedPattern && (
-          <PatternPanel pattern={analysis.matchedPattern} />
-        )}
-
-        {activeTab === "mechanism" && (
-          analysis.discoveredMechanism ? (
-            <MechanismPanel mechanism={analysis.discoveredMechanism} />
-          ) : (
-            <div className={styles.structPanel}>
-              <h3 className={styles.panelTitle}>⚙️ Mechanism Discovery</h3>
-              <p style={{ color: "rgba(255,255,255,0.5)", padding: "2rem 0", textAlign: "center" }}>
-                Mechanism data is not available for this analysis. Try a more detailed problem description with causal relationships (e.g., &quot;X causes Y which leads to Z&quot;).
-              </p>
+        {activeTab === "diagnostics" && (
+          <div className={styles.overview}>
+            <div className={styles.analogySelector}>
+              <button
+                type="button"
+                className={`${styles.analogySelectorBtn} ${
+                  diagSubTab === "mechanism" ? styles.analogySelectorActive : ""
+                }`}
+                onClick={() => setDiagSubTab("mechanism")}
+              >
+                ⚙️ Mechanism Discovery
+              </button>
+              <button
+                type="button"
+                className={`${styles.analogySelectorBtn} ${
+                  diagSubTab === "completion" ? styles.analogySelectorActive : ""
+                }`}
+                onClick={() => setDiagSubTab("completion")}
+              >
+                🧩 Structural Completion
+              </button>
+              <button
+                type="button"
+                className={`${styles.analogySelectorBtn} ${
+                  diagSubTab === "predictions" ? styles.analogySelectorActive : ""
+                }`}
+                onClick={() => setDiagSubTab("predictions")}
+              >
+                🔮 Predicted Bridges
+              </button>
             </div>
-          )
-        )}
 
-        {activeTab === "completion" && (
-          analysis.structuralCompletion ? (
-            <CompletionPanel completion={analysis.structuralCompletion} />
-          ) : (
-            <div className={styles.structPanel}>
-              <h3 className={styles.panelTitle}>🧩 Structural Completion</h3>
-              <p style={{ color: "rgba(255,255,255,0.5)", padding: "2rem 0", textAlign: "center" }}>
-                Structural completion data is not available. The problem structure may already be complete, or more structural elements are needed.
-              </p>
-            </div>
-          )
-        )}
+            {diagSubTab === "mechanism" &&
+              (analysis.discoveredMechanism ? (
+                <MechanismPanel mechanism={analysis.discoveredMechanism} />
+              ) : (
+                <div className={styles.structPanel}>
+                  <h3 className={styles.panelTitle}>⚙️ Mechanism Discovery</h3>
+                  <p style={{ color: "rgba(255,255,255,0.5)", padding: "1.5rem 0", textAlign: "center" }}>
+                    Mechanism data is not available for this analysis. Try including explicit causal phrases (e.g., &ldquo;X causes Y which leads to Z&rdquo;).
+                  </p>
+                </div>
+              ))}
 
-        {activeTab === "predictions" && (
-          analysis.predictedBridges && analysis.predictedBridges.length > 0 ? (
-            <PredictionsPanel predictions={analysis.predictedBridges} />
-          ) : (
-            <div className={styles.impactPanel}>
-              <h3 className={styles.panelTitle}>🔮 Predicted Undiscovered Bridges</h3>
-              <p style={{ color: "rgba(255,255,255,0.5)", padding: "2rem 0", textAlign: "center" }}>
-                Not enough domain data to predict novel bridges yet. As more problems are analyzed, the prediction matrix will grow.
-              </p>
-            </div>
-          )
+            {diagSubTab === "completion" &&
+              (analysis.structuralCompletion ? (
+                <CompletionPanel
+                  completion={analysis.structuralCompletion}
+                  analogies={analysis.analogies}
+                />
+              ) : (
+                <div className={styles.structPanel}>
+                  <h3 className={styles.panelTitle}>🧩 Structural Completion</h3>
+                  <p style={{ color: "rgba(255,255,255,0.5)", padding: "1.5rem 0", textAlign: "center" }}>
+                    Structural completion data is not available. Your problem description may already cover the core structural slots.
+                  </p>
+                </div>
+              ))}
+
+            {diagSubTab === "predictions" &&
+              (analysis.predictedBridges && analysis.predictedBridges.length > 0 ? (
+                <PredictionsPanel predictions={analysis.predictedBridges} />
+              ) : (
+                <div className={styles.impactPanel}>
+                  <h3 className={styles.panelTitle}>🔮 Predicted Undiscovered Bridges</h3>
+                  <p style={{ color: "rgba(255,255,255,0.5)", padding: "1.5rem 0", textAlign: "center" }}>
+                    Not enough cross-domain pattern matches to predict novel bridges for this input.
+                  </p>
+                </div>
+              ))}
+
+            {analysis.wikiEnrichment && (
+              <div className={styles.structPanel}>
+                <div className={styles.panelHeaderSplit}>
+                  <h3 className={styles.panelTitle} style={{ marginBottom: 0 }}>
+                    📚 Wikipedia Mechanism Context: {analysis.wikiEnrichment.title}
+                  </h3>
+                  {analysis.wikiEnrichment.sourceUrl && (
+                    <a
+                      href={analysis.wikiEnrichment.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.paperBtn}
+                    >
+                      Wikipedia ↗
+                    </a>
+                  )}
+                </div>
+                <p className={styles.structSummary} style={{ marginTop: "10px" }}>
+                  {analysis.wikiEnrichment.causalDescription}
+                </p>
+                {analysis.wikiEnrichment.relatedConcepts?.length > 0 && (
+                  <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                    {analysis.wikiEnrichment.relatedConcepts.slice(0, 8).map((c, idx) => (
+                      <span key={idx} className="tag tag-blue">
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </div>
     </main>

@@ -23,7 +23,7 @@ interface GraphEdge {
   source: string;
   target: string;
   weight: number;
-  strength: number; // normalised 0-1
+  strength: number;
 }
 
 interface ApiNode {
@@ -57,12 +57,14 @@ export default function KnowledgePage() {
   });
 
   const [hoveredNode, setHoveredNode] = useState<GraphNode | null>(null);
+  const [hoverScreenPos, setHoverScreenPos] = useState<{ x: number; y: number } | null>(null);
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState<"all" | "pattern" | "domain">("all");
   const [zoomScale, setZoomScale] = useState(1);
   const [stats, setStats] = useState<ApiStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   /* ── Fetch graph data from database API ── */
   useEffect(() => {
@@ -74,25 +76,34 @@ export default function KnowledgePage() {
 
         const apiNodes: ApiNode[] = data.nodes ?? [];
         const apiEdges: ApiEdge[] = data.edges ?? [];
-        const apiStats: ApiStats = data.stats ?? { totalPapers: 0, totalDomains: 0, totalPatterns: 0, totalEdges: 0 };
+        const apiStats: ApiStats = data.stats ?? {
+          totalPapers: 0,
+          totalDomains: 0,
+          totalPatterns: 0,
+          totalEdges: 0,
+        };
         setStats(apiStats);
 
         const cx = 500;
-        const cy = 400;
+        const cy = 360;
 
-        /* ── Compute max counts for radius scaling ── */
-        const maxDomainCount = Math.max(1, ...apiNodes.filter((n) => n.type === "domain").map((n) => n.paperCount));
-        const maxPatternCount = Math.max(1, ...apiNodes.filter((n) => n.type === "pattern").map((n) => n.paperCount));
+        const maxDomainCount = Math.max(
+          1,
+          ...apiNodes.filter((n) => n.type === "domain").map((n) => n.paperCount)
+        );
+        const maxPatternCount = Math.max(
+          1,
+          ...apiNodes.filter((n) => n.type === "pattern").map((n) => n.paperCount)
+        );
 
         const domainNodes = apiNodes.filter((n) => n.type === "domain");
         const patternNodes = apiNodes.filter((n) => n.type === "pattern");
 
         const nodes: GraphNode[] = [];
 
-        /* Domain nodes – outer ring */
         domainNodes.forEach((n, i) => {
-          const angle = (i / domainNodes.length) * Math.PI * 2;
-          const r = 320;
+          const angle = (i / Math.max(1, domainNodes.length)) * Math.PI * 2;
+          const r = 290;
           const sizeScale = 5 + 9 * (n.paperCount / maxDomainCount);
           nodes.push({
             id: n.id,
@@ -109,10 +120,9 @@ export default function KnowledgePage() {
           });
         });
 
-        /* Pattern nodes – inner ring */
         patternNodes.forEach((n, i) => {
-          const angle = (i / patternNodes.length) * Math.PI * 2;
-          const r = 150;
+          const angle = (i / Math.max(1, patternNodes.length)) * Math.PI * 2;
+          const r = 140;
           const sizeScale = 6 + 8 * (n.paperCount / maxPatternCount);
           nodes.push({
             id: n.id,
@@ -129,7 +139,6 @@ export default function KnowledgePage() {
           });
         });
 
-        /* Edges – normalise weights */
         const maxWeight = Math.max(1, ...apiEdges.map((e) => e.weight));
         const edges: GraphEdge[] = apiEdges.map((e) => ({
           source: e.source,
@@ -140,8 +149,8 @@ export default function KnowledgePage() {
 
         nodesRef.current = nodes;
         edgesRef.current = edges;
-      } catch (err) {
-        console.error("Failed to load knowledge graph data:", err);
+      } catch {
+        setFetchError("Unable to load knowledge graph data.");
       } finally {
         setLoading(false);
       }
@@ -153,7 +162,7 @@ export default function KnowledgePage() {
   /* ── Force simulation loop ── */
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || loading) return;
+    if (!canvas || loading || fetchError) return;
 
     const resizeCanvas = () => {
       const parent = canvas.parentElement;
@@ -173,20 +182,24 @@ export default function KnowledgePage() {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      ctx.save();
-      ctx.scale(2 * zoomScale, 2 * zoomScale);
-      const w = canvas.width / (2 * zoomScale);
-      const h = canvas.height / (2 * zoomScale);
+      const w = canvas.width / 2;
+      const h = canvas.height / 2;
+
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(zoomScale, zoomScale);
+      ctx.translate(-w / 2, -h / 2);
 
       const nodes = nodesRef.current;
       const edges = edgesRef.current;
 
       const repulsion = 5000;
       const k = 0.001;
-      const damping = 0.90;
+      const damping = 0.9;
 
-      /* Repulsion */
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const dx = nodes[j].x - nodes[i].x;
@@ -202,7 +215,6 @@ export default function KnowledgePage() {
         }
       }
 
-      /* Edge attraction */
       for (const edge of edges) {
         const source = nodes.find((n) => n.id === edge.source);
         const target = nodes.find((n) => n.id === edge.target);
@@ -220,26 +232,24 @@ export default function KnowledgePage() {
         target.vy -= fy;
       }
 
-      /* Center gravity */
       for (const node of nodes) {
         const dx = w / 2 - node.x;
         const dy = h / 2 - node.y;
-        node.vx += dx * 0.0004;
-        node.vy += dy * 0.0004;
+        node.vx += dx * 0.00045;
+        node.vy += dy * 0.00045;
       }
 
-      /* Position updates */
       for (const node of nodes) {
         if (dragRef.current.node === node) continue;
         node.vx *= damping;
         node.vy *= damping;
         node.x += node.vx;
         node.y += node.vy;
-        node.x = Math.max(40, Math.min(w - 40, node.x));
-        node.y = Math.max(40, Math.min(h - 40, node.y));
+        node.x = Math.max(48, Math.min(w - 48, node.x));
+        node.y = Math.max(48, Math.min(h - 48, node.y));
       }
 
-      /* ── Draw edges ── */
+      /* Draw edges */
       for (const edge of edges) {
         const source = nodes.find((n) => n.id === edge.source);
         const target = nodes.find((n) => n.id === edge.target);
@@ -259,13 +269,13 @@ export default function KnowledgePage() {
         ctx.moveTo(source.x, source.y);
         ctx.lineTo(target.x, target.y);
         ctx.strokeStyle = isConnectedToActive
-          ? `rgba(0, 229, 255, ${0.4 + edge.strength * 0.5})`
-          : `rgba(255, 255, 255, ${0.02 + edge.strength * 0.06})`;
-        ctx.lineWidth = isConnectedToActive ? 1.2 + edge.strength * 1.5 : 0.4 + edge.strength * 0.6;
+          ? `rgba(0, 229, 255, ${0.45 + edge.strength * 0.5})`
+          : `rgba(255, 255, 255, ${0.03 + edge.strength * 0.07})`;
+        ctx.lineWidth = isConnectedToActive ? 1.4 + edge.strength * 1.6 : 0.4 + edge.strength * 0.6;
         ctx.stroke();
       }
 
-      /* ── Draw nodes ── */
+      /* Draw nodes */
       for (const node of nodes) {
         const matchesFilter = filterType === "all" || node.type === filterType;
         const matchesSearch =
@@ -275,14 +285,14 @@ export default function KnowledgePage() {
 
         const isHovered = hoveredNode?.id === node.id;
         const isSelected = selectedNode?.id === node.id;
-        const isHighlighted = isHovered || isSelected || (searchQuery && matchesSearch);
+        const isHighlighted = isHovered || isSelected || Boolean(searchQuery && matchesSearch);
 
         const radius = isHighlighted ? node.radius + 3 : node.radius;
 
         ctx.beginPath();
         ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = node.color;
-        ctx.globalAlpha = isHighlighted ? 1 : searchQuery && !matchesSearch ? 0.15 : 0.7;
+        ctx.globalAlpha = isHighlighted ? 1 : searchQuery && !matchesSearch ? 0.15 : 0.78;
         ctx.fill();
         ctx.globalAlpha = 1;
 
@@ -290,25 +300,34 @@ export default function KnowledgePage() {
           ctx.beginPath();
           ctx.arc(node.x, node.y, radius + 7, 0, Math.PI * 2);
           ctx.strokeStyle = node.color;
-          ctx.globalAlpha = 0.3;
+          ctx.globalAlpha = 0.35;
           ctx.lineWidth = 2;
           ctx.stroke();
           ctx.globalAlpha = 1;
         }
 
-        /* Label */
         const shouldLabel =
           node.type === "pattern" ||
           isHighlighted ||
-          (searchQuery && matchesSearch) ||
+          Boolean(searchQuery && matchesSearch) ||
           node.radius >= 10;
+
         if (shouldLabel) {
-          ctx.font = `${isHighlighted ? "600" : "400"} ${isHighlighted ? "11" : "9"}px Inter`;
-          ctx.fillStyle = isHighlighted ? "#ffffff" : "rgba(154, 160, 184, 0.6)";
-          ctx.textAlign = "center";
+          ctx.font = `${isHighlighted ? "600" : "500"} ${isHighlighted ? "11" : "9.5"}px Inter, sans-serif`;
           const displayLabel =
-            node.label.length > 28 ? node.label.slice(0, 26) + "…" : node.label;
-          ctx.fillText(displayLabel, node.x, node.y + radius + 13);
+            node.label.length > 26 ? node.label.slice(0, 24) + "…" : node.label;
+
+          if (isHighlighted) {
+            const textW = ctx.measureText(displayLabel).width;
+            ctx.fillStyle = "rgba(6, 7, 14, 0.85)";
+            ctx.beginPath();
+            ctx.roundRect(node.x - textW / 2 - 6, node.y + radius + 3, textW + 12, 16, 4);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = isHighlighted ? "#ffffff" : "rgba(203, 213, 225, 0.72)";
+          ctx.textAlign = "center";
+          ctx.fillText(displayLabel, node.x, node.y + radius + 14);
         }
       }
 
@@ -322,15 +341,17 @@ export default function KnowledgePage() {
       window.removeEventListener("resize", resizeCanvas);
       cancelAnimationFrame(animId);
     };
-  }, [hoveredNode, selectedNode, filterType, searchQuery, zoomScale, loading]);
+  }, [hoveredNode, selectedNode, filterType, searchQuery, zoomScale, loading, fetchError]);
 
-  /* ── Mouse handlers ── */
+  /* ── Mouse handlers with centered zoom coordinate inversion ── */
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / zoomScale;
-    const y = (e.clientY - rect.top) / zoomScale;
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const x = (e.clientX - rect.left - cx) / zoomScale + cx;
+    const y = (e.clientY - rect.top - cy) / zoomScale + cy;
 
     if (dragRef.current.node) {
       dragRef.current.node.x = x;
@@ -338,18 +359,23 @@ export default function KnowledgePage() {
       dragRef.current.node.vx = 0;
       dragRef.current.node.vy = 0;
       dragRef.current.isDragging = true;
+      setHoverScreenPos(null);
       return;
     }
 
     let found: GraphNode | null = null;
     for (const node of nodesRef.current) {
+      if (filterType !== "all" && node.type !== filterType) continue;
       const dist = Math.sqrt((x - node.x) ** 2 + (y - node.y) ** 2);
-      if (dist < node.radius + 8) {
+      if (dist < node.radius + 9) {
         found = node;
         break;
       }
     }
     setHoveredNode(found);
+    setHoverScreenPos(
+      found ? { x: e.clientX - rect.left, y: e.clientY - rect.top } : null
+    );
   };
 
   const handleMouseDown = () => {
@@ -365,37 +391,46 @@ export default function KnowledgePage() {
     dragRef.current = { node: null, isDragging: false };
   };
 
-  /* ── Connected neighbors ── */
-  const getConnectedNeighbors = useCallback(() => {
-    if (!selectedNode) return [];
-    const connectedIds = new Set<string>();
-    edgesRef.current.forEach((edge) => {
-      if (edge.source === selectedNode.id) connectedIds.add(edge.target);
-      if (edge.target === selectedNode.id) connectedIds.add(edge.source);
-    });
-    return nodesRef.current
-      .filter((n) => connectedIds.has(n.id))
-      .sort((a, b) => b.paperCount - a.paperCount);
-  }, [selectedNode]);
+  const getConnectedNeighbors = useCallback(
+    (targetNode: GraphNode | null) => {
+      if (!targetNode) return [];
+      const connectedIds = new Set<string>();
+      edgesRef.current.forEach((edge) => {
+        if (edge.source === targetNode.id) connectedIds.add(edge.target);
+        if (edge.target === targetNode.id) connectedIds.add(edge.source);
+      });
+      return nodesRef.current
+        .filter((n) => connectedIds.has(n.id))
+        .sort((a, b) => b.paperCount - a.paperCount);
+    },
+    []
+  );
 
-  /* ── Render ── */
+  const selectedNeighbors = getConnectedNeighbors(selectedNode);
+  const hoveredConnectionCount = hoveredNode
+    ? edgesRef.current.filter(
+        (e) => e.source === hoveredNode.id || e.target === hoveredNode.id
+      ).length
+    : 0;
+
   return (
     <main className={styles.main}>
-      {/* Page Header with Controls */}
       <div className={styles.pageHeader}>
         <div className={styles.pageHeaderLeft}>
-          <h1 className={styles.pageTitle}>
-            <span className={styles.pageTitleIcon}>🧠</span>
-            Knowledge Graph Explorer
-          </h1>
-          {stats && (
-            <p style={{ fontSize: "0.8rem", color: "var(--text-tertiary)", marginTop: 2 }}>
-              {stats.totalDomains} domains · {stats.totalPatterns} patterns · {stats.totalEdges} connections · {stats.totalPapers.toLocaleString()} papers
-            </p>
-          )}
+          <div>
+            <h1 className={styles.pageTitle}>
+              <span className={styles.pageTitleIcon}>🧠</span>
+              Knowledge Graph Explorer
+            </h1>
+            {stats && (
+              <p className={styles.headerStats}>
+                {stats.totalDomains} domains · {stats.totalPatterns} patterns ·{" "}
+                {stats.totalEdges} connections · {stats.totalPapers.toLocaleString()} papers
+              </p>
+            )}
+          </div>
         </div>
 
-        {/* Search & Filter bar */}
         <div className={styles.controlsBar}>
           <div className={styles.searchBox}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -404,13 +439,13 @@ export default function KnowledgePage() {
             </svg>
             <input
               type="text"
-              placeholder="Search graph..."
+              placeholder="Search nodes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={styles.searchInput}
             />
             {searchQuery && (
-              <button className={styles.clearSearch} onClick={() => setSearchQuery("")}>
+              <button type="button" className={styles.clearSearch} onClick={() => setSearchQuery("")}>
                 ×
               </button>
             )}
@@ -420,6 +455,7 @@ export default function KnowledgePage() {
             {(["all", "pattern", "domain"] as const).map((type) => (
               <button
                 key={type}
+                type="button"
                 className={`${styles.filterBtn} ${filterType === type ? styles.filterBtnActive : ""}`}
                 onClick={() => setFilterType(type)}
               >
@@ -431,9 +467,11 @@ export default function KnowledgePage() {
       </div>
 
       {loading ? (
-        <div style={{ padding: "3rem", textAlign: "center", color: "#38bdf8" }}>
-          ⚡ Loading knowledge graph from 1,509 research papers...
+        <div className={styles.loadingState}>
+          ⚡ Loading knowledge graph from research papers...
         </div>
+      ) : fetchError ? (
+        <div className={styles.loadingState}>{fetchError}</div>
       ) : (
         <div className={styles.graphContainer}>
           <canvas
@@ -442,35 +480,82 @@ export default function KnowledgePage() {
             onMouseMove={handleMouseMove}
             onMouseDown={handleMouseDown}
             onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
+            onMouseLeave={() => {
+              handleMouseUp();
+              setHoveredNode(null);
+              setHoverScreenPos(null);
+            }}
             style={{ cursor: hoveredNode ? "grab" : "default" }}
           />
 
+          {/* Floating Node Hover Tooltip */}
+          {hoveredNode && hoverScreenPos && !dragRef.current.isDragging && (
+            <div
+              className={styles.hoverTooltip}
+              style={{
+                left: `${Math.max(120, hoverScreenPos.x)}px`,
+                top: `${Math.max(70, hoverScreenPos.y - 16)}px`,
+              }}
+            >
+              <div className={styles.hoverTooltipTop}>
+                <span
+                  className={styles.hoverTypeDot}
+                  style={{ background: hoveredNode.color }}
+                />
+                <span className={styles.hoverTypeText}>{hoveredNode.type}</span>
+                <span className={styles.hoverPapers}>{hoveredNode.paperCount} papers</span>
+              </div>
+              <div className={styles.hoverTitle}>{hoveredNode.label}</div>
+              <div className={styles.hoverSub}>
+                {hoveredConnectionCount} connections · Click to inspect
+              </div>
+            </div>
+          )}
+
           {/* Floating Zoom Controls */}
           <div className={styles.zoomControls}>
-            <button onClick={() => setZoomScale((z) => Math.min(z + 0.2, 2.5))} title="Zoom In">+</button>
-            <button onClick={() => setZoomScale(1)} title="Reset Zoom">100%</button>
-            <button onClick={() => setZoomScale((z) => Math.max(z - 0.2, 0.5))} title="Zoom Out">−</button>
+            <button
+              type="button"
+              onClick={() => setZoomScale((z) => Math.min(z + 0.2, 2.4))}
+              title="Zoom In"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomScale(1)}
+              title="Reset Zoom"
+            >
+              {Math.round(zoomScale * 100)}%
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomScale((z) => Math.max(z - 0.2, 0.6))}
+              title="Zoom Out"
+            >
+              −
+            </button>
           </div>
 
-          {/* Graph Overlay Info */}
+          {/* Non-Overlapping Legend (Bottom Left) */}
+          <div className={styles.graphLegend}>
+            <span>
+              <span className={styles.legendDot} style={{ background: "#a855f7" }} />
+              Domains
+            </span>
+            <span>
+              <span className={styles.legendDot} style={{ background: "#00e5ff" }} />
+              Patterns
+            </span>
+            <span className={styles.legendMuted}>Size = paper count</span>
+          </div>
+
+          {/* Non-Overlapping Graph Instructions & Stats (Bottom Right) */}
           <div className={styles.graphOverlay}>
-            <p>Drag nodes to explore. Click any node to view structural details.</p>
+            <p>Drag nodes to reposition · Click to inspect connections</p>
             <p className={styles.graphOverlaySub}>
-              {nodesRef.current.length} nodes &bull; {edgesRef.current.length} connections across knowledge domains
+              {nodesRef.current.length} nodes · {edgesRef.current.length} cross-domain links
             </p>
-          </div>
-
-          {/* Legend */}
-          <div style={{
-            position: "absolute", bottom: 16, left: 16,
-            display: "flex", gap: 16, fontSize: "0.75rem", color: "var(--text-tertiary)",
-            background: "rgba(6,7,14,0.7)", padding: "6px 14px", borderRadius: 8,
-            backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.06)"
-          }}>
-            <span><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#a855f7", marginRight: 4 }} />Domains</span>
-            <span><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#00e5ff", marginRight: 4 }} />Patterns</span>
-            <span style={{ opacity: 0.6 }}>Node size = paper count</span>
           </div>
 
           {/* Node Detail Sidebar */}
@@ -480,35 +565,35 @@ export default function KnowledgePage() {
                 <span className={styles.nodeTypeBadge} style={{ background: selectedNode.color }}>
                   {selectedNode.type}
                 </span>
-                <button className={styles.closeSidebar} onClick={() => setSelectedNode(null)}>
+                <button
+                  type="button"
+                  className={styles.closeSidebar}
+                  onClick={() => setSelectedNode(null)}
+                  aria-label="Close node details"
+                >
                   ×
                 </button>
               </div>
               <h3 className={styles.nodeTitle}>{selectedNode.label}</h3>
-              <p style={{ fontSize: "0.8rem", color: "var(--accent-cyan)", fontWeight: 700, margin: "4px 0 8px" }}>
-                {selectedNode.paperCount} papers
-              </p>
-              {selectedNode.details && (
-                <p className={styles.nodeDesc}>{selectedNode.details}</p>
-              )}
+              <p className={styles.nodePaperCount}>{selectedNode.paperCount} indexed papers</p>
+              {selectedNode.details && <p className={styles.nodeDesc}>{selectedNode.details}</p>}
 
               <div className={styles.connectedSection}>
                 <h4 className={styles.connectedTitle}>
-                  Connected Nodes ({getConnectedNeighbors().length})
+                  Connected Nodes ({selectedNeighbors.length})
                 </h4>
                 <div className={styles.neighborList}>
-                  {getConnectedNeighbors().map((neighbor) => (
+                  {selectedNeighbors.map((neighbor) => (
                     <button
                       key={neighbor.id}
+                      type="button"
                       className={styles.neighborItem}
                       onClick={() => setSelectedNode(neighbor)}
                     >
                       <span className={styles.neighborDot} style={{ background: neighbor.color }} />
                       <span className={styles.neighborLabel}>
                         {neighbor.label}
-                        <span style={{ opacity: 0.5, marginLeft: 6, fontSize: "0.7rem" }}>
-                          ({neighbor.paperCount})
-                        </span>
+                        <span className={styles.neighborCount}>({neighbor.paperCount})</span>
                       </span>
                     </button>
                   ))}
