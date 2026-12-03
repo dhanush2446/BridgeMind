@@ -20,8 +20,19 @@ import {
   addOrUpdateMappedAnalogy,
   type DatasetAnalogy
 } from "./dataset-loader";
-import { getCleanPaperUrl } from "./paper-utils";
-import { generateDynamicELI5, ensureIntuitiveContent } from "./intuitive-utils";
+import {
+  getCleanPaperUrl,
+  cleanPaperText,
+  cleanPaperTitle,
+  summarizeAtBoundary,
+  dedupeStrings,
+  extractPlainMechanismSentence,
+} from "./paper-utils";
+import {
+  generateDynamicELI5,
+  ensureIntuitiveContent,
+  type IntuitiveSlotContext,
+} from "./intuitive-utils";
 export { getCleanPaperUrl, ensureIntuitiveContent };
 
 /* ── V2 Engine Imports ── */
@@ -269,14 +280,17 @@ function generateGenericAnalysis(input: string): FullAnalysis {
     }
   }
 
+  const primaryMappings = bestAnalogy.mappings.slice(0, 4);
+  const keyElementsList = bestPattern.structuralElements.slice(0, 4);
+
   return {
     problem: input,
     structure: {
-      summary: `Your problem follows a well-known pattern called "${bestPattern.name}". It involves things like ${bestPattern.structuralElements.slice(0, 4).join(", ")}, which show up in many real-world systems.`,
+      summary: `Matches the "${bestPattern.name}" pattern, driven by ${keyElementsList.join(", ")}.`,
       elements: bestPattern.structuralElements.slice(0, 8).map((el, i) => ({
         type: (["entity", "constraint", "goal", "flow", "bottleneck", "feedback", "dependency", "risk"] as const)[i % 8],
         name: el,
-        description: `An important part of this problem that also appears in similar challenges across other fields.`,
+        description: `Core "${bestPattern.name}" factor governing how ${el.toLowerCase()} interacts with system capacity.`,
       })),
       abstractPattern: bestPattern.abstractDescription,
       keywords: bestPattern.structuralElements.slice(0, 5),
@@ -288,9 +302,9 @@ function generateGenericAnalysis(input: string): FullAnalysis {
         sourceDomain: bestAnalogy.sourceDomain,
         sourceSystem: bestAnalogy.sourceSystem,
         overallStrength: bestAnalogy.overallStrength * 0.85,
-        mappings: bestAnalogy.mappings.slice(0, 4),
-        explanation: `Your problem works a lot like ${bestAnalogy.sourceSystem}. Both deal with similar challenges around ${bestPattern.structuralElements.slice(0, 3).join(", ")} — so solutions from one can help solve the other.`,
-        transferableSolutions: bestAnalogy.transferableSolutions,
+        mappings: primaryMappings,
+        explanation: `Maps directly to ${bestAnalogy.sourceSystem} (${bestAnalogy.sourceDomain}): both systems share ${keyElementsList.slice(0, 3).join(", ")} under the "${bestPattern.name}" pattern.`,
+        transferableSolutions: dedupeStrings(bestAnalogy.transferableSolutions),
       },
     ],
     brokenBridgeReports: [
@@ -298,13 +312,13 @@ function generateGenericAnalysis(input: string): FullAnalysis {
         analogyId: `generic-${bestAnalogy.id}`,
         directTransfers: bestAnalogy.mappings.slice(0, 2).map((m) => ({
           element: m.sourceNode,
-          explanation: m.reason,
+          explanation: cleanPaperText(m.reason),
         })),
         adaptedTransfers: [
           {
-            element: bestAnalogy.mappings[2]?.sourceNode || "Core mechanism",
-            adaptation: "This idea needs some tweaking to fit your specific situation.",
-            risk: "What works in one field might need adjustments in yours — test before committing.",
+            element: bestAnalogy.mappings[2]?.sourceNode || "Scale & Parameter Mapping",
+            adaptation: `Convert ${bestAnalogy.sourceDomain} thresholds into your system's units before transferring.`,
+            risk: `Domain assumptions in ${bestAnalogy.sourceDomain} may break under extreme load — validate edge cases first.`,
           },
         ],
         failures: bestAnalogy.brokenBridges.map((bb) => ({
@@ -312,45 +326,43 @@ function generateGenericAnalysis(input: string): FullAnalysis {
           severity: "medium" as const,
         })),
         innovationOpportunities: [
-          "Where this comparison breaks down is exactly where you need to come up with something new.",
-          "Try combining ideas from multiple fields — that often leads to the strongest solutions.",
+          `Bridge the structural gap where ${bestAnalogy.sourceDomain} assumptions diverge from your local constraints.`,
+          `Combine ${bestAnalogy.sourceDomain}'s control rule with "${bestPattern.commonSolutions[0] || bestPattern.name}" for a hybrid design.`,
         ],
       },
     ],
     hybridSolution: {
-      name: "Cross-Domain Synthesis",
-      description: `A combined solution that borrows the best ideas from ${bestAnalogy.sourceDomain} and other fields to tackle your "${bestPattern.name}" challenge.`,
+      name: `Cross-Domain Synthesis: ${bestAnalogy.sourceDomain} × ${bestPattern.name}`,
+      description: `Combines proven mechanisms from ${bestAnalogy.sourceDomain} with "${bestPattern.name}" safeguards.`,
       components: [
         {
           sourceDomain: bestAnalogy.sourceDomain,
-          principle: bestAnalogy.transferableSolutions[0] || "Main idea borrowed from a similar system",
-          contribution: "The core solution idea, adapted from the closest matching field.",
+          principle: bestAnalogy.transferableSolutions[0] || "Primary control mechanism",
+          contribution: `Supplies the core mechanism from ${bestAnalogy.sourceSystem}.`,
         },
         {
-          sourceDomain: bestPattern.examples[0]?.domain || "Cross-domain",
-          principle: bestPattern.commonSolutions[0] || "A proven approach from similar problems",
-          contribution: "An extra layer of solution drawn from problems that look just like yours.",
+          sourceDomain: bestPattern.examples[0]?.domain || "Cross-Domain",
+          principle: bestPattern.commonSolutions[0] || "Load-balancing safeguard",
+          contribution: `Adds boundary protection drawn from "${bestPattern.name}" case studies.`,
         },
       ],
-      synthesis: `This solution mixes the best ideas from ${bestAnalogy.sourceDomain} with proven approaches to "${bestPattern.name}" problems, creating something that tackles both the big-picture challenge and the details unique to your situation.`,
+      synthesis: `Pair ${bestAnalogy.sourceDomain}'s primary mechanism (${summarizeAtBoundary(bestAnalogy.transferableSolutions[0] || "", 80)}) with ${bestPattern.commonSolutions[0] || "feedback throttling"} to resolve bottlenecks without scaling raw capacity.`,
       risks: [
-        "This is a general analysis — your specific situation might have unique constraints we haven't accounted for.",
-        "How well this comparison holds up may vary — it's worth checking with someone who knows your field.",
-        "Always test a combined solution in a small pilot before rolling it out fully.",
+        `Input relies on pattern-level matching — verify local domain constraints before implementation.`,
+        `Cross-domain parameter scaling requires a bounded pilot before full rollout.`,
       ],
       testingRecommendations: [
-        "Run the idea by an expert in your field to see if the comparison makes sense.",
-        "Try the borrowed solution on a small scale first to see if it actually works.",
-        "Compare the results against what you're already doing — is this actually better?",
+        `Prototype the ${bestAnalogy.sourceDomain} rule on a small subset of your workload.`,
+        `Measure bottleneck latency and failure rates against your current baseline.`,
       ],
     },
     impactProblems: bestPattern.examples.slice(0, 5).map((ex, i) => ({
-      title: ex.problem,
+      title: cleanPaperTitle(ex.problem),
       domain: ex.domain,
-      description: ex.solution,
+      description: cleanPaperText(ex.solution),
       structuralSimilarity: Math.max(0.5, 0.9 - i * 0.08),
       socialImpact: (["high", "medium", "critical", "high", "medium"] as const)[i],
-      scale: "Cross-domain application",
+      scale: `${ex.domain} application`,
       status: (["partially-solved", "solved", "unsolved", "partially-solved", "untried"] as const)[i],
       transferFeasibility: Math.max(0.4, 0.85 - i * 0.1),
     })),
@@ -383,7 +395,7 @@ const SLOT_INDICATORS: Record<string, Record<string, number>> = {
     threshold: 0.9, boundary: 0.85, restriction: 0.9,
     finite: 0.85, scarce: 0.9, limited: 0.9, maximum: 0.85,
     deadline: 0.9, quota: 0.9, shortage: 0.9, constraint: 0.95,
-    saturation: 0.9, overload: 0.9, insufficient: 0.85,
+    saturation: 0.9, insufficient: 0.85,
     pressure: 0.7, stress: 0.7, strain: 0.7,
   },
   goal: {
@@ -405,22 +417,22 @@ const SLOT_INDICATORS: Record<string, Record<string, number>> = {
   bottleneck: {
     bottleneck: 0.98, congestion: 0.95, blockage: 0.9,
     chokepoint: 0.95, backlog: 0.9, queue: 0.85, waiting: 0.8,
-    delay: 0.85, latency: 0.85, slowdown: 0.9, deadlock: 0.95,
-    contention: 0.9, collision: 0.85, overwhelm: 0.85,
-    overload: 0.9, saturated: 0.9, crowding: 0.85, gridlock: 0.95,
+    delay: 0.8, latency: 0.85, slowdown: 0.9, deadlock: 0.95,
+    contention: 0.9, collision: 0.85, overwhelm: 0.92,
+    overload: 0.92, saturated: 0.9, crowding: 0.85, gridlock: 0.95,
   },
   feedback: {
     feedback: 0.98, loop: 0.8, cycle: 0.8, oscillation: 0.9,
     regulation: 0.85, control: 0.8, adjustment: 0.8,
     adaptation: 0.85, dampening: 0.9, amplification: 0.9,
     reinforcement: 0.9, homeostasis: 0.95, stabilization: 0.85,
-    monitor: 0.8, convergence: 0.8, cascade: 0.8, spiral: 0.85,
+    monitor: 0.8, convergence: 0.8, spiral: 0.85,
   },
   dependency: {
     dependency: 0.95, dependent: 0.9, coupling: 0.9,
     interconnection: 0.9, upstream: 0.9, downstream: 0.9,
     prerequisite: 0.9, sequential: 0.85, causal: 0.85,
-    chain: 0.85, cascade: 0.85, domino: 0.9, ripple: 0.85,
+    chain: 0.85, cascade: 0.85, cascading: 0.85, domino: 0.9, ripple: 0.85,
     interdependent: 0.95, supply: 0.7, demand: 0.7,
     trigger: 0.8, consequence: 0.8,
   },
@@ -754,111 +766,235 @@ function inferQueryDomain(text: string): string {
   return bestDomain;
 }
 
+const CLAUSE_NON_NOUN_WORDS = new Set([
+  "the", "a", "an", "and", "or", "but", "is", "are", "was", "were", "be", "been", "being",
+  "has", "have", "had", "do", "does", "did", "can", "could", "will", "would", "should", "may", "might",
+  "to", "of", "in", "on", "at", "by", "for", "with", "from", "into", "onto", "through", "during", "while",
+  "because", "since", "when", "where", "which", "that", "this", "these", "those", "it", "its", "they", "their",
+  "we", "our", "you", "your", "there", "here", "system", "systems", "often", "very", "too", "so", "than", "like", "such",
+  "arrive", "arrives", "arriving", "create", "creates", "creating", "cause", "causes", "causing",
+  "make", "makes", "making", "lead", "leads", "leading", "become", "becomes", "get", "gets", "getting",
+  "enable", "enables", "enabling", "allow", "allows", "allowing", "provide", "provides", "providing",
+  "use", "uses", "using", "include", "includes", "including", "help", "helps", "helping",
+  "back", "up", "down", "out", "over", "under", "across", "within", "without", "unpredictably", "rapidly",
+  "unexpectedly", "severely", "suddenly", "continuously", "gradually", "quickly", "slowly",
+]);
+
+const SLOT_ROLE_DESCRIPTIONS: Record<StructuralElement["type"], string> = {
+  entity: "Active flow unit or actor",
+  constraint: "Resource or capacity boundary",
+  goal: "Target performance objective",
+  flow: "Movement or routing pathway",
+  bottleneck: "Chokepoint restricting throughput",
+  feedback: "Regulatory or self-reinforcing loop",
+  dependency: "Causal propagation across stages",
+  risk: "Failure mode under stress",
+};
+
+function toTitleCase(phrase: string): string {
+  return phrase
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function collectLocalNounPhrase(
+  words: string[],
+  kwIdx: number,
+  lookBack: number,
+  lookAhead: number
+): string {
+  const picked: string[] = [];
+  const start = Math.max(0, kwIdx - lookBack);
+  const end = Math.min(words.length - 1, kwIdx + lookAhead);
+
+  for (let i = start; i <= end; i++) {
+    const w = words[i];
+    const lw = w.toLowerCase();
+    if (i !== kwIdx && (CLAUSE_NON_NOUN_WORDS.has(lw) || lw.endsWith("ly") || lw.length <= 2)) {
+      if (i < kwIdx) continue;
+      break;
+    }
+    picked.push(w);
+    if (picked.length >= 3) break;
+  }
+
+  return picked.join(" ").trim();
+}
+
+/**
+ * Extract a concise, contextual 1–3 word noun phrase for a structural slot from its matched clause.
+ */
+function buildContextualSlotName(
+  slotType: StructuralElement["type"],
+  clause: string,
+  matchedKw: string
+): string {
+  const words = clause
+    .replace(/[^\w\s-]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const kwLower = matchedKw.toLowerCase();
+  const kwIdx = words.findIndex((w) => w.toLowerCase().startsWith(kwLower));
+  const contentWords = words.filter((w) => {
+    const lw = w.toLowerCase();
+    return lw.length > 2 && !CLAUSE_NON_NOUN_WORDS.has(lw) && !lw.endsWith("ly");
+  });
+
+  const subjectWords = contentWords.filter((w) => !w.toLowerCase().startsWith(kwLower));
+  const primarySubject = subjectWords.slice(0, 2).join(" ");
+
+  if (slotType === "bottleneck") {
+    if (["overwhelm", "overload", "saturated", "crowding", "choke"].includes(kwLower)) {
+      return toTitleCase(primarySubject ? `${subjectWords[0]} Overload` : "Capacity Overload");
+    }
+    if (kwIdx !== -1) {
+      const nounPhrase = collectLocalNounPhrase(words, kwIdx, 2, 0);
+      if (nounPhrase) return toTitleCase(nounPhrase);
+    }
+  }
+
+  if (slotType === "constraint") {
+    const isModifierConstraint =
+      ["limit", "limited", "finite", "scarce", "insufficient", "shortage", "deficit"].includes(kwLower) ||
+      (kwIdx !== -1 && /^(limited|finite|scarce|restricted|constrained)$/i.test(words[kwIdx]));
+    if (isModifierConstraint) {
+      return toTitleCase(primarySubject ? `${primarySubject} Capacity` : "Resource Capacity");
+    }
+    if (kwIdx !== -1) {
+      const nounPhrase = collectLocalNounPhrase(words, kwIdx, 2, 0);
+      if (nounPhrase) return toTitleCase(nounPhrase);
+    }
+  }
+
+  if (slotType === "dependency") {
+    if (["cascade", "cascading", "ripple", "domino", "propagate"].includes(kwLower)) {
+      if (kwIdx !== -1) {
+        const local = collectLocalNounPhrase(words, kwIdx, 1, 1);
+        if (local && local.split(/\s+/).length >= 2) return toTitleCase(local);
+      }
+      const targetWord = subjectWords.find((w) => /delay|fail|error|queue|load|bottleneck|collision|outage/i.test(w)) || subjectWords[0];
+      return toTitleCase(targetWord ? `Cascading ${targetWord}` : "Cascading Propagation");
+    }
+    if (kwIdx !== -1) {
+      const nounPhrase = collectLocalNounPhrase(words, kwIdx, 1, 1);
+      if (nounPhrase) return toTitleCase(nounPhrase);
+    }
+  }
+
+  if (slotType === "feedback") {
+    return toTitleCase(primarySubject ? `${subjectWords[0]} Feedback` : `${matchedKw} Regulation`);
+  }
+
+  if (slotType === "goal") {
+    if (["minimize", "reduce", "decrease", "prevent", "avoid"].includes(kwLower) && primarySubject) {
+      return toTitleCase(`${primarySubject} Reduction`);
+    }
+    if (["maximize", "optimize", "improve", "increase"].includes(kwLower) && primarySubject) {
+      return toTitleCase(`${primarySubject} Optimization`);
+    }
+  }
+
+  if (kwIdx !== -1) {
+    const nounPhrase = collectLocalNounPhrase(words, kwIdx, 1, 1);
+    if (nounPhrase) return toTitleCase(nounPhrase);
+  }
+
+  return toTitleCase(primarySubject || matchedKw);
+}
+
 /**
  * Dynamically extract structural elements from user input.
  * Extracts ONLY genuine structural components mentioned or directly implied in text.
  * NEVER fabricates fake filler slots or placeholder factors.
  */
 function extractInputStructure(input: string): ProblemStructure {
-  const textLower = input.toLowerCase();
-  const sentences = input.split(/[.!?;]+/).map(s => s.trim()).filter(s => s.length > 5);
+  const cleanInput = cleanPaperText(input, input);
+  const clauses = cleanInput
+    .split(/[.!?;,]+|\b(?:and|but|while|because|since|so|which|that)\b/i)
+    .map((c) => c.trim())
+    .filter((c) => c.length > 2);
+  const searchClauses = clauses.length > 0 ? clauses : [cleanInput];
 
-  const slotTypes: StructuralElement["type"][] = ["entity", "constraint", "goal", "flow", "bottleneck", "feedback", "dependency", "risk"];
+  const slotTypes: StructuralElement["type"][] = [
+    "entity", "constraint", "goal", "flow", "bottleneck", "feedback", "dependency", "risk"
+  ];
 
   const elements: StructuralElement[] = [];
   const seenNames = new Set<string>();
+  const claimedKeywords = new Set<string>();
+  const usedClauseIdx = new Set<number>();
 
   for (const slotType of slotTypes) {
     const indicators = SLOT_INDICATORS[slotType] || {};
-    
-    // Find all indicator matches in the text
-    const matchedKeywords: { kw: string; weight: number; sentence: string }[] = [];
+
+    const matchedKeywords: { kw: string; weight: number; clause: string; clauseIdx: number }[] = [];
     for (const [kw, weight] of Object.entries(indicators)) {
-      if (textLower.includes(kw)) {
-        // Find the sentence containing this keyword
-        const matchingSent = sentences.find(s => s.toLowerCase().includes(kw)) || input;
-        matchedKeywords.push({ kw, weight, sentence: matchingSent });
+      if (claimedKeywords.has(kw)) continue;
+      const kwRegex = new RegExp(`\\b${escapeRegExp(kw)}`, "i");
+      for (let idx = 0; idx < searchClauses.length; idx++) {
+        if (kwRegex.test(searchClauses[idx])) {
+          // Prefer unclaimed clauses slightly so distinct slots anchor to distinct clauses
+          const effectiveWeight = weight + (usedClauseIdx.has(idx) ? 0 : 0.05);
+          matchedKeywords.push({ kw, weight: effectiveWeight, clause: searchClauses[idx], clauseIdx: idx });
+        }
       }
     }
 
     if (matchedKeywords.length === 0) {
-      // DO NOT fabricate placeholder elements! 
-      // If a slot is missing in the user's description, omit it so that 
-      // structural completion can legitimately detect genuine gaps!
+      // Omit absent slots so structural completion detects genuine gaps.
       continue;
     }
 
-    // Sort by indicator weight
     matchedKeywords.sort((a, b) => b.weight - a.weight);
     const topMatch = matchedKeywords[0];
 
-    // Extract a realistic descriptive noun phrase around the keyword
-    let elementName = "";
-    const sentWords = topMatch.sentence.split(/\s+/);
-    const kwIdx = sentWords.findIndex(w => w.toLowerCase().includes(topMatch.kw));
+    const elementName = buildContextualSlotName(slotType, topMatch.clause, topMatch.kw);
+    if (!elementName || seenNames.has(elementName.toLowerCase())) continue;
 
-    if (kwIdx !== -1) {
-      // Capture 2-3 words around the keyword to form an organic name
-      const start = Math.max(0, kwIdx - 1);
-      const end = Math.min(sentWords.length, kwIdx + 4);
-      let rawPhrase = sentWords.slice(start, end).join(" ")
-        .replace(/^[,\-–—\(\[\{\.\:;]+/g, "")
-        .replace(/[,\-–—\)\]\}\.:;]+$/g, "")
-        .trim();
-
-      // Strip leading and trailing conjunctions/prepositions/articles
-      rawPhrase = rawPhrase
-        .replace(/^(and|or|are|is|were|was|the|a|an|to|of|in|for|with|which|that|leads\s+to|causing)\s+/i, "")
-        .replace(/\s+(and|or|are|is|were|was|the|a|an|to|of|in|for|with|which|that)$/i, "")
-        .trim();
-      
-      if (rawPhrase.length >= 3 && !seenNames.has(rawPhrase.toLowerCase())) {
-        elementName = rawPhrase.charAt(0).toUpperCase() + rawPhrase.slice(1);
-      }
-    }
-
-    if (!elementName) {
-      const capitalizedKw = topMatch.kw.charAt(0).toUpperCase() + topMatch.kw.slice(1);
-      elementName = `${capitalizedKw}`;
-    }
-
-    if (seenNames.has(elementName.toLowerCase())) continue;
     seenNames.add(elementName.toLowerCase());
+    claimedKeywords.add(topMatch.kw);
+    usedClauseIdx.add(topMatch.clauseIdx);
 
-    // Clean sentence description
-    let description = topMatch.sentence;
-    if (!description.endsWith(".")) description += ".";
+    const roleDesc = SLOT_ROLE_DESCRIPTIONS[slotType];
+    const clauseSnippet = summarizeAtBoundary(topMatch.clause, 140).replace(/[.!?]+$/g, "");
 
     elements.push({
       type: slotType,
       name: elementName,
-      description: description.substring(0, 220)
+      description: `${roleDesc} ("${clauseSnippet}").`,
     });
   }
 
   // Fallback: If text was too terse to trigger slot indicators, extract main noun phrases as entities
   if (elements.length === 0) {
-    const words = input.split(/\s+/).filter(w => w.length > 3 && !STOP_WORDS.has(w.toLowerCase()));
-    const primaryName = words.slice(0, 3).join(" ");
+    const words = cleanInput.split(/\s+/).filter(w => w.length > 3 && !STOP_WORDS.has(w.toLowerCase()));
+    const primaryName = toTitleCase(words.slice(0, 2).join(" ")) || "Core System Process";
     elements.push({
       type: "entity",
-      name: primaryName ? primaryName.charAt(0).toUpperCase() + primaryName.slice(1) : "Core System Process",
-      description: input.substring(0, 200)
+      name: primaryName,
+      description: `${SLOT_ROLE_DESCRIPTIONS.entity} ("${summarizeAtBoundary(cleanInput, 140)}").`,
     });
     if (words.length > 3) {
       elements.push({
         type: "bottleneck",
-        name: words.slice(3, 6).join(" "),
-        description: `Operational limitation identified in the problem statement.`
+        name: toTitleCase(words.slice(2, 4).join(" ")),
+        description: `Operational limitation identified in the problem statement.`,
       });
     }
   }
 
-  const abstractPattern = classifyAbstractPattern(input);
-  const keywords = extractKeywords(input);
+  const abstractPattern = classifyAbstractPattern(cleanInput);
+  const keywords = extractKeywords(cleanInput);
 
   const elementNames = elements.map(e => e.name);
-  const summary = `Extracted ${elements.length} verified structural component${elements.length !== 1 ? "s" : ""} (${elementNames.slice(0, 4).join(", ")}). The underlying topology maps to "${abstractPattern}".`;
+  const summary = `Identified ${elements.length} structural element${elements.length !== 1 ? "s" : ""} (${elementNames.slice(0, 4).join(", ")}) matching the "${abstractPattern}" pattern.`;
 
   return { summary, elements, abstractPattern, keywords };
 }
@@ -1049,12 +1185,14 @@ export async function analyzeProblem(input: string): Promise<FullAnalysis> {
     const mappings = generateMappings(inputStructure, paper, inputWordsAll);
     const detailed = buildDetailedAnalogyFields(paper, sim, inputStructure, queryDomain);
 
+    const cleanTitle = cleanPaperTitle(paper.title, "Cross-Domain Research System");
+
     return {
       id: paper.id,
       sourceDomain: paper.domain || "Cross-Domain Science",
-      sourceSystem: paper.title,
+      sourceSystem: cleanTitle,
       overallStrength: sim,
-      url: getCleanPaperUrl(paper.title, paper.url),
+      url: getCleanPaperUrl(cleanTitle, paper.url),
       mappings,
       explanation: detailed.explanation,
       targetProblem: detailed.targetProblem,
@@ -1064,9 +1202,10 @@ export async function analyzeProblem(input: string): Promise<FullAnalysis> {
       detailedTransferSolution: detailed.detailedTransferSolution,
       kidFriendlyExplanation: detailed.kidFriendlyExplanation,
       visualDiagramData: detailed.visualDiagramData,
-      transferableSolutions: [
+      transferableSolutions: dedupeStrings([
+        detailed.targetSolution,
         detailed.detailedTransferSolution
-      ]
+      ])
     };
   });
 
@@ -1074,103 +1213,60 @@ export async function analyzeProblem(input: string): Promise<FullAnalysis> {
   const brokenBridgeReports: BrokenBridgeReport[] = analogies.map(an => {
     const directTransfers: { element: string; explanation: string }[] = [];
     const adaptedTransfers: { element: string; adaptation: string; risk: string }[] = [];
-    const failures: BrokenBridge[] = [];
 
     for (const m of an.mappings) {
+      const cleanSource = m.sourceNode.toLowerCase() === an.sourceDomain.toLowerCase()
+        ? summarizeAtBoundary(an.sourceSystem, 36)
+        : m.sourceNode;
+
       if (m.strength >= 0.6) {
         directTransfers.push({
-          element: m.sourceNode,
-          explanation: `"${m.sourceNode}" in ${an.sourceDomain} performs the exact same structural role as "${m.targetNode}" in your problem. The mechanism transfers directly because both govern the same abstract constraint: ${m.reason.substring(0, 120)}.`
+          element: cleanSource,
+          explanation: `"${cleanSource}" (${an.sourceDomain}) maps directly to "${m.targetNode}": ${summarizeAtBoundary(m.reason, 140)}`
         });
       } else if (m.strength >= 0.35) {
         adaptedTransfers.push({
-          element: m.sourceNode,
-          adaptation: `"${m.sourceNode}" (${an.sourceDomain}) and "${m.targetNode}" (your system) share the same causal role but operate at different scales. Adapt by mapping the ${an.sourceDomain} control parameters to your system's units.`,
-          risk: `The ${an.sourceDomain} solution assumes conditions that may not hold in your domain — validate boundary cases first.`
-        });
-      } else {
-        failures.push({
-          breakPoint: m.sourceNode,
-          reason: `"${m.sourceNode}" in ${an.sourceDomain} and "${m.targetNode}" in your problem serve structurally different functions despite surface similarity. The ${an.sourceDomain} mechanism relies on ${m.reason.includes("feedback") ? "feedback dynamics" : m.reason.includes("flow") ? "flow constraints" : "causal chains"} that don't exist in your system.`,
-          innovation: `INVENTION OPPORTUNITY: The gap between how ${an.sourceDomain} handles "${m.sourceNode}" and how your system handles "${m.targetNode}" is exactly where a novel mechanism could be designed. No existing field has bridged this specific gap.`,
-          severity: m.strength < 0.15 ? "high" : "medium"
+          element: cleanSource,
+          adaptation: `"${cleanSource}" (${an.sourceDomain}) plays the same structural role as "${m.targetNode}" — rescale ${an.sourceDomain} thresholds to match ${queryDomain} units.`,
+          risk: `${an.sourceDomain} assumptions may degrade under peak ${queryDomain} surges without bounds calibration.`
         });
       }
     }
 
     if (directTransfers.length === 0 && an.mappings.length > 0) {
       const best = an.mappings.reduce((a, b) => a.strength > b.strength ? a : b);
+      const bestLabel = best.sourceNode.toLowerCase() === an.sourceDomain.toLowerCase()
+        ? summarizeAtBoundary(an.sourceSystem, 36)
+        : best.sourceNode;
       directTransfers.push({
-        element: best.sourceNode,
-        explanation: `The strongest structural parallel (${intPct(best.strength)}%): "${best.sourceNode}" in ${an.sourceDomain} plays an analogous role to "${best.targetNode}" in your system.`
+        element: bestLabel,
+        explanation: `Strongest structural parallel (${intPct(best.strength)}%): "${bestLabel}" (${an.sourceDomain}) ↔ "${best.targetNode}".`
       });
     }
     if (adaptedTransfers.length === 0) {
       adaptedTransfers.push({
-        element: "Scale Translation",
-        adaptation: `The ${an.sourceDomain} solution operates at a different scale and granularity than your system. Translate the abstract mechanism while preserving the structural invariants.`,
-        risk: "Cross-domain translations often fail at boundary conditions — test edge cases aggressively."
+        element: "Scale & Unit Translation",
+        adaptation: `Convert ${an.sourceDomain} thresholds and response timing to match ${queryDomain}'s operating scale.`,
+        risk: "Cross-domain transfers can degrade at boundary conditions without calibration."
       });
     }
-    if (failures.length === 0) {
-      const domainRisk =
-        an.sourceDomain.includes("Bio") ? `Biological systems rely on autonomous cellular regeneration and stigmergic emergence without centralized compliance. In ${queryDomain}, legal, human, and regulatory safety constraints prevent purely emergent self-organization.` :
-        an.sourceDomain.includes("Computer") || an.sourceDomain.includes("Network") ? `Networking protocols assume digital packets can be dropped, paused (backoff), or duplicated at near-zero energy cost. In ${queryDomain}, physical entities cannot be dropped or delayed without severe real-world repercussions.` :
-        an.sourceDomain.includes("Quantum") || an.sourceDomain.includes("Physics") ? `Quantum mechanisms operate in microscopic isolated states where superposition holds. In ${queryDomain}, macroscopic thermal noise causes instantaneous decoherence.` :
-        an.sourceDomain.includes("Aero") || an.sourceDomain.includes("Aviation") ? `Aerospace control relies on closed-form aerodynamic differential equations with deterministic physics. In ${queryDomain}, behavioral and operational noise introduces non-deterministic unpredictability.` :
-        `${an.sourceDomain} assumes deterministic operational boundaries that may not translate directly to ${queryDomain}.`;
 
-      failures.push({
-        breakPoint: `${an.sourceDomain} Operational Assumptions`,
-        reason: domainRisk,
-        innovation: `Breakthrough Space: Bridge the gap between ${an.sourceDomain}'s mathematical control model and ${queryDomain}'s real-world constraints by introducing a resilient translation middleware.`,
-        severity: "medium"
-      });
-    }
+    const failures = buildRealStructuralBreaks(an, queryDomain, inputStructure);
 
     return {
       analogyId: an.id,
       directTransfers,
       adaptedTransfers,
       failures,
-      innovationOpportunities: [
-        ...failures.slice(0, 2).map(f =>
-          `NOVEL INVENTION SPACE: The structural break at "${f.breakPoint}" reveals a gap no existing field has solved. Design a new mechanism that combines ${an.sourceDomain}'s approach with your domain's constraints.`
-        ),
-        `CROSS-POLLINATION: The ${an.sourceDomain} solution was designed for a completely different surface problem, but the abstract mechanism is structurally isomorphic. Adapting it creates a solution that experts in your field would never have conceived independently.`
-      ]
+      innovationOpportunities: dedupeStrings([
+        ...failures.slice(0, 2).map(f => f.innovation),
+        `Combine ${an.sourceDomain}'s core mechanism with ${queryDomain} intake safeguards to bypass brute-force capacity expansion.`
+      ])
     };
   });
 
   // ── 6. Dynamic Hybrid Solution ──
-  const topDomains = [...new Set(topPapers.slice(0, 4).map((p: any) => p.domain))];
-  const hybridSolution: HybridSolution = topPapers.length > 0 ? {
-    name: `Cross-Domain Invention: ${topDomains.join(" × ")}`,
-    description: `A novel solution that no single field has produced — synthesized by extracting structurally isomorphic mechanisms from ${topDomains.length} unrelated domains and combining them to address your "${inputStructure.abstractPattern}" challenge.`,
-    components: topPapers.slice(0, 3).map((p: any) => ({
-      sourceDomain: p.domain,
-      principle: p.solution || p.title,
-      contribution: `From ${p.domain}: ${(p.solution || "").substring(0, 100)}. This mechanism addresses the "${(p.abstract_pattern || "").substring(0, 40)}" aspect of your problem.`
-    })),
-    synthesis: `INVENTIVE SYNTHESIS: Combine ${topPapers.slice(0, 3).map((p: any) => `the ${(p.abstract_pattern || p.domain).split(" ").slice(0, 3).join(" ")} mechanism from ${p.domain}`).join(", ")}. Each contributes a structural component that the others lack, creating an approach that no single domain could have produced alone.`,
-    risks: [
-      `Cross-domain integration risk: The mechanisms from ${topDomains.join(" and ")} were each designed in isolation. Their interaction may produce emergent behaviors not present in either source domain.`,
-      "Novel combinations are by definition untested — budget for extensive prototyping and failure modes analysis."
-    ],
-    testingRecommendations: [
-      "Build a minimal prototype combining just 2 of the 3 source mechanisms first.",
-      "Identify the structural invariants from each source domain and verify they hold in your new context.",
-      "Consult domain experts from EACH source field to catch hidden assumptions.",
-      "Test boundary conditions: what happens when the mechanism from domain A conflicts with domain B's constraints?"
-    ]
-  } : {
-    name: "No Hybrid Solution Available",
-    description: "Insufficient cross-domain data to synthesize a novel solution.",
-    components: [],
-    synthesis: "N/A",
-    risks: ["No structurally similar papers found in distant domains."],
-    testingRecommendations: ["Try rephrasing your problem in more abstract, structural terms (e.g., 'bottleneck in flow system' instead of 'traffic jam')."]
-  };
+  const hybridSolution = buildHybridSolution(topPapers, inputStructure, queryDomain);
 
   // ── 7. Impact Problems (cross-domain only) ──
   const impactProblems: ImpactProblem[] = scoredPapers
@@ -1186,12 +1282,12 @@ export async function analyzeProblem(input: string): Promise<FullAnalysis> {
         structSim > 0.4 ? "unsolved" : "untried";
 
       return {
-        title: p.title,
+        title: cleanPaperTitle(p.title),
         domain: p.domain,
-        description: p.problem,
+        description: summarizeAtBoundary(cleanPaperText(p.problem, ""), 220),
         structuralSimilarity: Math.round(structSim * 10000) / 10000,
         socialImpact,
-        scale: `${p.domain} → Your Domain Transfer`,
+        scale: `${p.domain} → ${queryDomain} Transfer`,
         status,
         transferFeasibility
       };
@@ -1199,21 +1295,32 @@ export async function analyzeProblem(input: string): Promise<FullAnalysis> {
 
   // ── 8. Matched Pattern ──
   const primaryPaper = topPapers[0];
+  const patternExamples: { domain: string; problem: string; solution: string; outcome: string }[] = [];
+  const seenExampleDomains = new Set<string>();
+  for (const p of [...topPapers, ...scoredPapers]) {
+    if (patternExamples.length >= 6) break;
+    const dom = cleanPaperText(p.domain, "General");
+    const domKey = dom.toLowerCase();
+    if (seenExampleDomains.has(domKey)) continue;
+    seenExampleDomains.add(domKey);
+    patternExamples.push({
+      domain: dom,
+      problem: cleanPaperTitle(p.title),
+      solution: extractPlainMechanismSentence(p.solution, p.title, 140),
+      outcome: `Novelty: ${intPct(p.computedSimilarity)}% (pattern: ${intPct(p.patternSim || 0)}%, distance: ${intPct(p.domainDist || 0)}%)`,
+    });
+  }
+
   const matchedPattern: StructuralPattern = primaryPaper ? {
     id: "db-pat-1",
     number: 1,
     name: inputStructure.abstractPattern,
-    abstractDescription: `Your problem follows the "${inputStructure.abstractPattern}" archetype — a structural pattern that appears across ${usedDomains.size}+ unrelated scientific domains. This means solutions from ${[...usedDomains].slice(0, 3).join(", ")} can all be adapted to your context.`,
+    abstractDescription: `Matches "${inputStructure.abstractPattern}", a structural pattern recurring across ${patternExamples.length} distinct domains (${patternExamples.slice(0, 3).map(e => e.domain).join(", ")}).`,
     structuralElements: inputStructure.elements.map(e => e.name),
-    domainCount: usedDomains.size,
-    examples: topPapers.slice(0, 5).map((p: any) => ({
-      domain: p.domain,
-      problem: p.title,
-      solution: p.solution || "N/A",
-      outcome: `Novelty score: ${intPct(p.computedSimilarity)}% (structural match: ${intPct(p.patternSim || 0)}%, domain distance: ${intPct(p.domainDist || 0)}%)`
-    })),
-    commonSolutions: [...new Set(topPapers.map((p: any) => p.solution).filter(Boolean))].slice(0, 5),
-    commonFailures: [...new Set(brokenBridgeReports.flatMap(br => br.failures.map(f => f.breakPoint)))].slice(0, 3),
+    domainCount: patternExamples.length,
+    examples: patternExamples,
+    commonSolutions: dedupeStrings(topPapers.map((p: any) => extractPlainMechanismSentence(p.solution, p.title, 160)), 5),
+    commonFailures: dedupeStrings(brokenBridgeReports.flatMap(br => br.failures.map(f => f.breakPoint)), 3),
     relatedPatterns: []
   } : SEED_PATTERNS[0];
 
@@ -1228,11 +1335,11 @@ export async function analyzeProblem(input: string): Promise<FullAnalysis> {
 
       const newMappedAnalogy: DatasetAnalogy = {
         id: analogyId,
-        analogyName: `${topAnalogy.sourceDomain} → ${queryDomain}: ${topAnalogy.sourceSystem.substring(0, 40)}`,
+        analogyName: `${topAnalogy.sourceDomain} → ${queryDomain}: ${summarizeAtBoundary(topAnalogy.sourceSystem, 42)}`,
         sourceDomain: topAnalogy.sourceDomain || "Cross-Domain Science",
         targetDomain: queryDomain || "Target System",
         sourceSystem: topAnalogy.sourceSystem || "Source Model",
-        targetSystem: input.substring(0, 80),
+        targetSystem: summarizeAtBoundary(input, 80),
         overallStrength: topAnalogy.overallStrength,
         patternId: matchedPattern ? matchedPattern.id : "distributed-flow-constrained-network",
         inspiringPaper: {
@@ -1282,7 +1389,13 @@ export async function analyzeProblem(input: string): Promise<FullAnalysis> {
   }
 
   try {
-    predictedBridges = getPredictionsForDomain(queryDomain, 8);
+    predictedBridges = getPredictionsForDomain(queryDomain, 6, {
+      queryDomain,
+      abstractPattern: inputStructure.abstractPattern,
+      entity: inputStructure.elements.find((e) => e.type === "entity")?.name,
+      bottleneck: inputStructure.elements.find((e) => e.type === "bottleneck")?.name,
+      constraint: inputStructure.elements.find((e) => e.type === "constraint")?.name,
+    });
   } catch (err) {
     console.warn("[analogy-engine] Analogy prediction failed:", err);
   }
@@ -1325,17 +1438,58 @@ export async function analyzeProblem(input: string): Promise<FullAnalysis> {
   };
 }
 
+const ARXIV_TAG_RE = /^[a-z-]+\.[a-z-]+$/i;
+
+function isCleanDomainTerm(term: string): boolean {
+  const t = (term || "").trim();
+  if (t.length < 3) return false;
+  if (ARXIV_TAG_RE.test(t) || t.includes(".")) return false;
+  return !CLAUSE_NON_NOUN_WORDS.has(t.toLowerCase());
+}
+
+function extractClauseNounFallback(clause: string, usedNames: Set<string>): string {
+  const words = clause
+    .replace(/[^\w\s-]/g, " ")
+    .split(/\s+/)
+    .filter((w) => {
+      const lw = w.toLowerCase();
+      return lw.length > 2 && !CLAUSE_NON_NOUN_WORDS.has(lw) && !lw.endsWith("ly") && !ARXIV_TAG_RE.test(w);
+    });
+
+  for (let i = 0; i < words.length; i++) {
+    const candidate = toTitleCase(words.slice(i, i + 2).join(" "));
+    if (candidate && !usedNames.has(candidate.toLowerCase())) {
+      return candidate;
+    }
+  }
+  return "";
+}
+
 /* ── Generate structural element-to-element mappings with functional role awareness ── */
 function generateMappings(inputStructure: ProblemStructure, paper: any, inputWords: string[]): AnalogyMapping[] {
-  let paperKeywords: string[] = paper.paperKeywords || [];
-  if (paperKeywords.length === 0) {
-    try { paperKeywords = JSON.parse(paper.keywords_json || "[]"); } catch { paperKeywords = []; }
+  let rawKeywords: string[] = paper.paperKeywords || [];
+  if (rawKeywords.length === 0) {
+    try { rawKeywords = JSON.parse(paper.keywords_json || "[]"); } catch { rawKeywords = []; }
   }
+  const paperKeywords = rawKeywords
+    .map((kw) => cleanPaperText(kw, "").trim())
+    .filter(isCleanDomainTerm);
 
-  const paperText = `${paper.title || ""} ${paper.problem || ""} ${paper.solution || ""}`;
+  const cleanTitle = cleanPaperTitle(paper.title, "");
+  const cleanProblem = cleanPaperText(paper.problem, "");
+  const cleanSolution = cleanPaperText(paper.solution, "");
+  const paperText = `${cleanProblem}. ${cleanSolution}. ${cleanTitle}`.trim();
+
   const paperWords = (paper.paperWordsFiltered || paperText.toLowerCase().match(/\b[a-z]{3,}\b/g) || []) as string[];
   const paperWordSet = new Set(paperWords);
-  const paperSentences = paperText.split(/[.!?;]+/).map(s => s.trim()).filter(s => s.length > 10);
+  const paperClauses = paperText
+    .split(/[.!?;,]+|\b(?:and|but|while|because|since|so|which|that)\b/i)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 8);
+
+  // Extract contextual structural elements directly from the source paper
+  const paperStructure = extractInputStructure(paperText);
+  const usedSourceNodes = new Set<string>();
 
   const mappings: AnalogyMapping[] = [];
 
@@ -1366,32 +1520,96 @@ function generateMappings(inputStructure: ProblemStructure, paper: any, inputWor
     // Composite strength: role similarity weighted higher than keyword overlap
     const strength = Math.min(0.95, Math.round((overlap * 0.2 + roleSim * 0.5 + typeBonus + 0.05) * 10000) / 10000);
 
-    // Find the best context from the paper for this mapping
+    // 4. Resolve a contextual, unique source-side term for this element
+    let sourceNode = "";
     let bestPaperContext = "";
-    for (const sent of paperSentences) {
-      const sentLower = sent.toLowerCase();
-      if (matchedIndicator && sentLower.includes(matchedIndicator)) {
-        bestPaperContext = sent.substring(0, 120);
-        break;
+
+    // Priority A: Exact same structural slot extracted from the paper
+    const sameTypePaperEl = paperStructure.elements.find(
+      (pe) => pe.type === element.type && !usedSourceNodes.has(pe.name.toLowerCase())
+    );
+    if (sameTypePaperEl) {
+      sourceNode = sameTypePaperEl.name;
+      bestPaperContext = sameTypePaperEl.description;
+    }
+
+    // Priority B: Build contextual noun phrase from the matched indicator's clause in the paper
+    if (!sourceNode && matchedIndicator) {
+      const matchedClause = paperClauses.find((c) => c.toLowerCase().includes(matchedIndicator));
+      if (matchedClause) {
+        const candidate = buildContextualSlotName(element.type, matchedClause, matchedIndicator);
+        if (candidate && !usedSourceNodes.has(candidate.toLowerCase())) {
+          sourceNode = candidate;
+          bestPaperContext = summarizeAtBoundary(matchedClause, 115);
+        }
       }
     }
 
-    const bestPaperKw = matchedIndicator ||
-      paperKeywords.find(kw => element.description.toLowerCase().includes(kw.toLowerCase())) ||
-      paperKeywords[0] || paper.domain || "Mechanism";
+    // Priority C: Any unclaimed paper structural element (closest functional role)
+    if (!sourceNode) {
+      const altPaperEl = paperStructure.elements.find(
+        (pe) => !usedSourceNodes.has(pe.name.toLowerCase())
+      );
+      if (altPaperEl) {
+        sourceNode = altPaperEl.name;
+        bestPaperContext = altPaperEl.description;
+      }
+    }
 
-    // Generate SPECIFIC, non-template reason
+    // Priority D: Clean domain keyword (no arXiv tags like physics.optics)
+    if (!sourceNode) {
+      const unusedKw = paperKeywords.find(
+        (kw) => !usedSourceNodes.has(toTitleCase(kw).toLowerCase())
+      );
+      if (unusedKw) {
+        sourceNode = toTitleCase(unusedKw);
+      }
+    }
+
+    // Priority E: Extract a clean 2-word noun phrase from paper solution/problem/title clauses
+    if (!sourceNode) {
+      for (const clause of paperClauses) {
+        const candidate = extractClauseNounFallback(clause, usedSourceNodes);
+        if (candidate) {
+          sourceNode = candidate;
+          bestPaperContext = summarizeAtBoundary(clause, 115);
+          break;
+        }
+      }
+    }
+
+    if (!sourceNode) {
+      sourceNode = toTitleCase(`${paper.domain || "Source"} Mechanism`);
+    }
+
+    usedSourceNodes.add(sourceNode.toLowerCase());
+
+    if (!bestPaperContext && matchedIndicator) {
+      const sent = paperClauses.find((c) => c.toLowerCase().includes(matchedIndicator));
+      if (sent) bestPaperContext = summarizeAtBoundary(sent, 115);
+    }
+
+    const roleLabel =
+      element.type === "bottleneck" ? "throughput limiter" :
+      element.type === "feedback" ? "regulatory feedback loop" :
+      element.type === "flow" ? "transport pathway" :
+      element.type === "risk" ? "failure mode" :
+      element.type === "constraint" ? "capacity boundary" :
+      element.type === "goal" ? "optimization target" :
+      element.type === "dependency" ? "causal dependency" :
+      "primary actor";
+
     let reason: string;
     if (strength > 0.5) {
-      reason = `In ${paper.domain}, "${bestPaperKw}" serves as the ${element.type} mechanism — structurally identical to "${element.name}" in your system. ${bestPaperContext ? `Specifically: "${bestPaperContext}..."` : `Both govern the same abstract constraint under variable demand.`}`;
+      reason = `"${sourceNode}" (${paper.domain}) acts as the ${roleLabel}, matching "${element.name}".${bestPaperContext ? ` Evidence: ${bestPaperContext}` : ""}`;
     } else if (strength > 0.25) {
-      reason = `"${bestPaperKw}" in ${paper.domain} and "${element.name}" in your problem play analogous structural roles: both act as ${element.type === "bottleneck" ? "throughput limiters" : element.type === "feedback" ? "regulatory loops" : element.type === "flow" ? "transport channels" : element.type === "risk" ? "failure modes" : element.type === "constraint" ? "boundary conditions" : element.type === "goal" ? "optimization targets" : element.type === "dependency" ? "causal chains" : "system actors"}. ${bestPaperContext ? `Context: "${bestPaperContext}..."` : ''}`;
+      reason = `Both "${sourceNode}" (${paper.domain}) and "${element.name}" function as a ${roleLabel}.${bestPaperContext ? ` Context: ${bestPaperContext}` : ""}`;
     } else {
-      reason = `Weak but intriguing parallel: "${bestPaperKw}" (${paper.domain}) and "${element.name}" (your domain) both exist at the boundary of ${element.type} dynamics, but the analogy breaks down in specifics — this is where a new mechanism could be invented.`;
+      reason = `Partial ${roleLabel} parallel between "${sourceNode}" (${paper.domain}) and "${element.name}" — requires adaptation where domain rules diverge.`;
     }
 
     mappings.push({
-      sourceNode: bestPaperKw,
+      sourceNode,
       targetNode: element.name,
       strength,
       reason
@@ -1405,91 +1623,122 @@ function generateMappings(inputStructure: ProblemStructure, paper: any, inputWor
 
 
 
-/* ── Generate detailed, specific mechanism transfer explanations ── */
+/* ── Generate concise, high-signal mechanism transfer explanations ── */
 function buildDetailedAnalogyFields(paper: any, similarity: number, inputStructure: ProblemStructure, queryDomain: string = "Target System") {
-  const domain = paper.domain || "Cross-Domain Science";
-  const title = paper.title || "Research System";
-  const targetProblem = (paper.problem || "Complex operational challenge in domain.").trim();
-  const targetSolution = (paper.solution || "Algorithmic optimization and structural refinement.").trim();
+  const domain = cleanPaperText(paper.domain, "Cross-Domain Science");
+  const title = cleanPaperTitle(paper.title, "Research System");
+  const shortTitle = summarizeAtBoundary(title, 65);
+  const targetProblem = cleanPaperText(paper.problem, "Operational bottleneck under constrained capacity.");
+  const targetSolution = cleanPaperText(paper.solution, "Adaptive load balancing and structural regulation.");
   const patternName = inputStructure.abstractPattern || "Complex System Dynamics";
-  const paperPattern = paper.abstract_pattern || patternName;
+  const paperPattern = cleanPaperText(paper.abstract_pattern, patternName);
 
   const keyElements = inputStructure.elements.slice(0, 3).map(e => e.name).join(", ") || "core system variables";
-  const primaryEntity = inputStructure.elements.find(e => e.type === "entity")?.name || inputStructure.elements[0]?.name || "primary entity";
   const primaryBottleneck = inputStructure.elements.find(e => e.type === "bottleneck")?.name || "system bottleneck";
   const primaryConstraint = inputStructure.elements.find(e => e.type === "constraint")?.name || "capacity limits";
+  const rawEntity =
+    inputStructure.elements.find(e => e.type === "entity")?.name ||
+    inputStructure.elements.find(e => e.type !== "bottleneck" && e.type !== "constraint")?.name ||
+    "core system units";
+  const primaryEntity =
+    rawEntity.toLowerCase() === primaryConstraint.toLowerCase() ||
+    rawEntity.toLowerCase() === primaryBottleneck.toLowerCase()
+      ? "core system units"
+      : rawEntity;
+  const primaryFeedback = inputStructure.elements.find(e => e.type === "feedback")?.name || "feedback regulation";
+  const primaryGoal = inputStructure.elements.find(e => e.type === "goal")?.name || "system throughput";
+  const primaryFlow = inputStructure.elements.find(e => e.type === "flow")?.name || `${primaryEntity} flow`;
 
-  // Problem mechanism description
-  const problemMechanism = `In ${domain}, researchers faced an isomorphic barrier: "${targetProblem.substring(0, 180)}". Just as your ${queryDomain} system struggles with ${primaryBottleneck} governed by ${primaryConstraint}, this ${domain} system ("${title.substring(0, 70)}") exhibits the identical "${paperPattern}" topology where localized demand surges overwhelm capacity in the absence of adaptive regulation.`;
+  const shortProblem = summarizeAtBoundary(targetProblem, 115).replace(/[.!?]+$/g, "");
+  const shortSolution = summarizeAtBoundary(targetSolution, 140).replace(/[.!?]+$/g, "");
 
-  // Structural comparison
-  const structuralComparison = `Structural Topology Isomorphism:
-• Target System (${queryDomain}): ${keyElements} under ${primaryConstraint}.
-• Source System (${domain}): "${title.substring(0, 65)}" resolving ${targetProblem.substring(0, 90)}.
-• Topology Invariant: Both systems exhibit identical causal bottlenecks under the "${paperPattern}" archetype. The mathematical and physical mechanisms discovered in ${domain} bypass traditional ${queryDomain} assumptions by decoupling throughput from raw physical capacity through ${targetSolution.substring(0, 90)}.`;
+  // Root-cause mechanism description
+  const problemMechanism =
+    `In ${domain} ("${shortTitle}"), ${shortProblem}. ` +
+    `Like ${queryDomain}'s ${primaryBottleneck} under ${primaryConstraint}, it follows the "${paperPattern}" pattern where localized demand spikes overwhelm fixed capacity.`;
 
-  // Detailed Transfer Solution
-  const detailedTransferSolution = `Cross-Domain Mechanism Transfer Blueprint (${domain} ➔ ${queryDomain}):
+  // Concise structural comparison
+  const structuralComparison = [
+    `• Your System (${queryDomain}): ${keyElements} constrained by ${primaryConstraint}.`,
+    `• Source System (${domain}): "${shortTitle}" — solves ${summarizeAtBoundary(targetProblem, 90).replace(/[.!?]+$/g, "")}.`,
+    `• Shared Invariant: Both share the "${paperPattern}" bottleneck structure, allowing ${domain}'s rule (${summarizeAtBoundary(targetSolution, 90).replace(/[.!?]+$/g, "")}) to replace static capacity expansion.`
+  ].join("\n");
 
-1. Underlying Scientific Principle:
-   ${targetSolution.substring(0, 220)}.
+  // Clean 4-step transfer blueprint
+  const detailedTransferSolution = [
+    `Transfer Blueprint (${domain} → ${queryDomain})`,
+    `1. Core Mechanism: ${summarizeAtBoundary(targetSolution, 200)}`,
+    `2. How to Apply in ${queryDomain}:`,
+    `   • Track ${primaryEntity} as the primary state variable.`,
+    `   • Route around ${primaryBottleneck} early using ${domain}'s coordination rule.`,
+    `   • Bound control actions within ${primaryConstraint}.`,
+    `3. Unit & Scale Adaptation: Map ${domain}'s thresholds and timing to ${queryDomain} units while keeping the same ${primaryFeedback} damping logic.`,
+    `4. Expected Impact: Relieves ${primaryBottleneck} structurally without brute-force resource expansion.`
+  ].join("\n");
 
-2. Concrete Operational Architecture for ${queryDomain}:
-   Transplant this mechanism to govern ${keyElements}. Specifically, replace static thresholding with the predictive regulation model proven in ${domain}:
-   • Treat ${primaryEntity} as the dynamic state variable.
-   • Apply ${domain}'s coordination logic to redistribute peak loads before ${primaryBottleneck} occurs.
-   • Calibrate the control response to respect ${primaryConstraint}.
+  // High-level 2-sentence explanation (Problem -> Mechanism -> Transfer)
+  const explanation =
+    `${domain} researchers solved "${shortProblem}" via ${shortSolution}. ` +
+    `Because both systems share the "${paperPattern}" structure, this mechanism transfers directly to relieve ${primaryBottleneck} in ${queryDomain}.`;
 
-3. Scale & Invariant Translation:
-   While ${domain} operates on its own physical/computational units, the structural topology is invariant. Translate the control parameters to your system's operational metrics while maintaining the feedback damping ratios validated in the paper.
+  const slotContext: IntuitiveSlotContext = {
+    entity: primaryEntity,
+    bottleneck: primaryBottleneck,
+    constraint: primaryConstraint,
+    feedback: primaryFeedback,
+    goal: primaryGoal,
+    flow: primaryFlow,
+    referenceProblem: targetProblem,
+  };
 
-4. Inventive Advantage:
-   Standard ${queryDomain} solutions fail because they attempt brute-force expansion (e.g. adding more physical resources). By implementing ${domain}'s ${paperPattern} mechanism, you resolve the bottleneck structurally at a fraction of the operational cost.`;
-
-  // High-level explanation
-  const explanation = `In ${domain}, researchers solved a structurally identical challenge ("${targetProblem.substring(0, 110)}...") using: "${targetSolution.substring(0, 130)}...". Because both systems share the "${paperPattern}" topology, this mechanism can be directly adapted to eliminate ${primaryBottleneck} in ${queryDomain}.`;
-
-  const kidFriendlyExplanation = generateDynamicELI5(domain, title, targetSolution, keyElements, inputStructure.summary);
+  const kidFriendlyExplanation = generateDynamicELI5(
+    domain,
+    title,
+    targetSolution,
+    keyElements,
+    inputStructure.summary,
+    slotContext
+  );
 
   const visualDiagramData: VisualDiagramData = {
-    title: `Invention Bridge: ${domain} → ${queryDomain}`,
-    flowDescription: `${keyElements} ➔ ${domain}'s Proven Mechanism ➔ Adapted Solution ➔ Breakthrough`,
+    title: `Solution Bridge: ${domain} → ${queryDomain}`,
+    flowDescription: `${primaryEntity} (${primaryBottleneck}) → ${domain} Mechanism → Adapted ${queryDomain} Solution`,
     nodes: [
       {
         id: "node-1",
-        label: `${queryDomain}: ${primaryEntity}`,
-        sublabel: primaryBottleneck,
+        label: summarizeAtBoundary(`${queryDomain}: ${primaryEntity}`, 38),
+        sublabel: summarizeAtBoundary(primaryBottleneck, 38),
         type: "source",
         icon: "🔍",
         color: "var(--accent-cyan)",
-        description: `Your operational challenge involving ${keyElements} under ${primaryConstraint}.`
+        description: `Target bottleneck in ${queryDomain}: ${keyElements} under ${primaryConstraint}.`
       },
       {
         id: "node-2",
         label: `${domain} Mechanism`,
-        sublabel: targetSolution.substring(0, 45) + "...",
+        sublabel: summarizeAtBoundary(targetSolution, 42),
         type: "buffer",
         icon: "⚡",
         color: "var(--accent-purple)",
-        description: `Scientific control mechanism from ${domain}: "${title.substring(0, 60)}...".`
+        description: `Proven mechanism from "${shortTitle}": ${shortSolution}`
       },
       {
         id: "node-3",
-        label: "Isomorphic Topology",
-        sublabel: `Pattern: ${paperPattern.substring(0, 32)}`,
+        label: "Shared Topology",
+        sublabel: summarizeAtBoundary(paperPattern, 38),
         type: "controller",
         icon: "🌉",
         color: "var(--accent-amber)",
-        description: `Mathematical mapping transferring ${domain}'s coordination topology onto ${queryDomain} via the "${paperPattern}" archetype.`
+        description: `Structural mapping translating ${domain}'s control rule onto ${queryDomain}'s ${primaryConstraint}.`
       },
       {
         id: "node-4",
-        label: "Synthesized Solution",
-        sublabel: "Non-Obvious Cross-Domain Transfer",
+        label: "Adapted Solution",
+        sublabel: summarizeAtBoundary(`Relieve ${primaryBottleneck}`, 38),
         type: "target",
         icon: "💡",
         color: "var(--accent-green)",
-        description: `First-of-its-kind adaptation preventing ${primaryBottleneck} through ${domain}'s structural principles.`
+        description: `Cross-domain adaptation eliminating ${primaryBottleneck} while preserving ${primaryConstraint}.`
       }
     ]
   };
@@ -1512,6 +1761,217 @@ function generateExplanation(paper: any, similarity: number, inputStructure: Pro
 
 function generateTransferableIdea(paper: any, inputStructure: ProblemStructure): string {
   return buildDetailedAnalogyFields(paper, 0.8, inputStructure).detailedTransferSolution;
+}
+
+function buildHybridSolution(
+  topPapers: any[],
+  inputStructure: ProblemStructure,
+  queryDomain: string
+): HybridSolution {
+  if (topPapers.length === 0) {
+    return {
+      name: "No Hybrid Solution Available",
+      description: "Insufficient cross-domain matches to synthesize a hybrid solution.",
+      components: [],
+      synthesis: "N/A",
+      risks: ["No structurally similar papers found in distant domains."],
+      testingRecommendations: [
+        "Rephrase the problem in structural terms (entities, flow, bottleneck, and capacity limits).",
+      ],
+    };
+  }
+
+  const targetDomain = queryDomain === "General" ? "your system" : queryDomain;
+  const primaryEntity =
+    inputStructure.elements.find((e) => e.type === "entity")?.name || "incoming workload";
+  const primaryBottleneck =
+    inputStructure.elements.find((e) => e.type === "bottleneck")?.name || "core bottleneck";
+  const primaryConstraint =
+    inputStructure.elements.find((e) => e.type === "constraint")?.name || "capacity limits";
+  const primaryDependency =
+    inputStructure.elements.find((e) => e.type === "dependency" || e.type === "risk")?.name ||
+    "cascading delays";
+
+  const selectedPapers = topPapers.slice(0, 3);
+  const topDomains = [...new Set(selectedPapers.map((p: any) => cleanPaperText(p.domain, "Cross-Domain")))];
+
+  const slotAngles = [
+    {
+      focus: primaryEntity.toLowerCase(),
+      verb: "organize and route",
+      goal: `before ${primaryBottleneck.toLowerCase()} builds up`,
+    },
+    {
+      focus: primaryBottleneck.toLowerCase(),
+      verb: "relieve pressure at",
+      goal: `within ${primaryConstraint.toLowerCase()}`,
+    },
+    {
+      focus: primaryDependency.toLowerCase(),
+      verb: "stop",
+      goal: `from spreading across ${targetDomain}`,
+    },
+  ];
+
+  const components = selectedPapers.map((p: any, idx: number) => {
+    const domain = cleanPaperText(p.domain, "Cross-Domain Science");
+    const principle = extractPlainMechanismSentence(p.solution, p.title, 130);
+    const angle = slotAngles[idx % slotAngles.length];
+
+    return {
+      sourceDomain: domain,
+      principle,
+      contribution: `For ${targetDomain}: Use this ${domain} idea to ${angle.verb} ${angle.focus} ${angle.goal}.`,
+    };
+  });
+
+  const synthesisParts = components.map((c, idx) => {
+    const stepLead = idx === 0 ? "First" : idx === 1 ? "Second" : "Third";
+    const angle = slotAngles[idx % slotAngles.length];
+    const shortIdea = summarizeAtBoundary(c.principle.replace(/[.!?]+$/g, ""), 95, { preferSentence: true });
+    return `${stepLead}, apply ${c.sourceDomain}'s approach (${shortIdea}) to ${angle.verb} ${angle.focus}`;
+  });
+
+  const domainList =
+    topDomains.length > 1
+      ? `${topDomains.slice(0, -1).join(", ")} and ${topDomains[topDomains.length - 1]}`
+      : topDomains[0];
+
+  return {
+    name: `Combined Strategy: ${topDomains.join(" × ")}`,
+    description: `Brings together ${components.length} practical ideas from ${topDomains.join(", ")} to ease ${primaryBottleneck.toLowerCase()} in ${targetDomain} while respecting ${primaryConstraint.toLowerCase()}.`,
+    components,
+    synthesis: `${synthesisParts.join(". ")}. Together, these steps stabilize ${primaryEntity.toLowerCase()} and prevent ${primaryDependency.toLowerCase()} without relying solely on extra capacity.`,
+    risks: [
+      `Combining rules from ${domainList} can create competing priorities if thresholds are not tuned together.`,
+      `Verify edge cases in ${targetDomain} on a small pilot before deploying across all ${primaryEntity.toLowerCase()}.`,
+    ],
+    testingRecommendations: [
+      `Test the first two steps (${topDomains.slice(0, 2).join(" + ")}) on a small slice of ${primaryEntity.toLowerCase()} first.`,
+      `Check whether ${primaryBottleneck.toLowerCase()} drops without violating ${primaryConstraint.toLowerCase()}.`,
+      `Monitor downstream stages to confirm ${primaryDependency.toLowerCase()} stays contained under peak load.`,
+    ],
+  };
+}
+
+function buildRealStructuralBreaks(
+  an: AnalogySuggestion,
+  queryDomain: string,
+  inputStructure: ProblemStructure
+): BrokenBridge[] {
+  const failures: BrokenBridge[] = [];
+  const seenBreakpoints = new Set<string>();
+
+  const primaryEntity =
+    inputStructure.elements.find((e) => e.type === "entity")?.name ||
+    "core units";
+  const primaryBottleneck =
+    inputStructure.elements.find((e) => e.type === "bottleneck")?.name ||
+    "peak bottleneck";
+  const targetDomain = queryDomain === "General" ? "your target system" : queryDomain;
+  const sourceBlob = `${an.sourceDomain} ${an.sourceSystem} ${an.targetSolution || ""}`.toLowerCase();
+
+  const pushBreak = (b: BrokenBridge) => {
+    const key = b.breakPoint.toLowerCase();
+    if (seenBreakpoints.has(key)) return;
+    seenBreakpoints.add(key);
+    failures.push(b);
+  };
+
+  // 1. Domain-physics / operational invariant mismatch (always concrete, never generic boilerplate)
+  if (/\b(optic|photon|laser|radiation|quantum|nanometer|micro|membrane|flexure)\b/.test(sourceBlob)) {
+    pushBreak({
+      breakPoint: "Physical Substrate & Scale Mismatch",
+      reason: `${an.sourceDomain} relies on continuous physical material or optical properties (e.g., ${summarizeAtBoundary(an.sourceSystem, 55)}), whereas ${targetDomain} manages discrete ${primaryEntity.toLowerCase()} constrained by human and facility limits.`,
+      innovation: `Extract only the proportional load-damping logic from ${an.sourceDomain} and implement it as a dynamic scheduling or overflow rule in ${targetDomain}.`,
+      severity: "high",
+    });
+  } else if (/\b(biomimicry|ecology|swarm|colony|ant|cellular|immune|neural|stigmergy)\b/.test(sourceBlob)) {
+    pushBreak({
+      breakPoint: "Autonomous Emergence vs. Safety Compliance",
+      reason: `${an.sourceDomain} systems tolerate individual unit loss and coordinate via decentralized local signals, whereas ${targetDomain} requires strict safety guarantees and human accountability for ${primaryEntity.toLowerCase()}.`,
+      innovation: `Keep decentralized load-balancing triggers from ${an.sourceDomain}, but add hard safety thresholds and human override gates for high-risk cases.`,
+      severity: "high",
+    });
+  } else if (/\b(packet|network|router|tcp|protocol|bandwidth|computing|server)\b/.test(sourceBlob)) {
+    pushBreak({
+      breakPoint: "Unit Loss & Preemption Tolerance",
+      reason: `Digital networks can drop, pause, or retransmit packets at negligible cost; ${targetDomain} cannot discard or indefinitely stall ${primaryEntity.toLowerCase()} without serious harm.`,
+      innovation: `Replace packet-drop rules with early intake throttling, priority fast-tracks, or diversion to overflow capacity before saturation hits.`,
+      severity: "high",
+    });
+  } else if (/\b(space|orbital|debris|kessler|aviation|aircraft|flight|aerospace)\b/.test(sourceBlob)) {
+    pushBreak({
+      breakPoint: "Deterministic Trajectories vs. Unplanned Arrivals",
+      reason: `${an.sourceDomain} tracks objects with predictable orbital physics or pre-filed schedules, whereas ${targetDomain} faces unscheduled surges driving ${primaryBottleneck.toLowerCase()}.`,
+      innovation: `Combine ${an.sourceDomain}'s proactive bottleneck-removal rule with short-horizon demand forecasting based on live ${targetDomain} intake signals.`,
+      severity: "medium",
+    });
+  } else if (/\b(market|price|pricing|financial|auction|economic|portfolio)\b/.test(sourceBlob)) {
+    pushBreak({
+      breakPoint: "Price-Driven Throttling vs. Urgency & Access",
+      reason: `${an.sourceDomain} sheds congestion by raising prices, which breaks down in ${targetDomain} where priority must follow urgency or operational need rather than cost.`,
+      innovation: `Replace price surges with urgency-weighted quotas or scheduled time slots that smooth peak load without blocking critical demand.`,
+      severity: "medium",
+    });
+  } else {
+    pushBreak({
+      breakPoint: "Passive Physical Response vs. Active Workflow Control",
+      reason: `${an.sourceDomain} absorbs load spikes through physical or structural properties (${summarizeAtBoundary(an.targetSolution || an.sourceSystem, 65)}), while ${targetDomain} must coordinate active people, queues, and ${primaryBottleneck.toLowerCase()}.`,
+      innovation: `Mirror the passive buffer structurally using dedicated slack capacity or pre-staged overflow buffers that trigger automatically before queues stall.`,
+      severity: "medium",
+    });
+  }
+
+  // 2. Weak-mapping break grounded in the specific target slot (never repeating domain name as breakpoint)
+  const weakMappings = an.mappings.filter((m) => m.strength < 0.35);
+  for (const m of weakMappings) {
+    if (failures.length >= 3) break;
+    const targetEl = inputStructure.elements.find(
+      (e) => e.name.toLowerCase() === m.targetNode.toLowerCase()
+    );
+    const sourceIsDomain = m.sourceNode.toLowerCase() === an.sourceDomain.toLowerCase();
+    const sourceLabel = sourceIsDomain
+      ? summarizeAtBoundary(an.sourceSystem, 34)
+      : m.sourceNode;
+
+    if (targetEl?.type === "dependency") {
+      pushBreak({
+        breakPoint: `${m.targetNode} Propagation Differences`,
+        reason: `In ${an.sourceDomain}, "${sourceLabel}" spreads under domain-specific physical or environmental dynamics; in ${targetDomain}, "${m.targetNode}" is driven by uneven case complexity and handoff bottlenecks.`,
+        innovation: `Decouple dependent stages in ${targetDomain} with isolated buffer queues and early escalation triggers before "${m.targetNode}" spreads.`,
+        severity: m.strength < 0.15 ? "high" : "medium",
+      });
+    } else if (targetEl?.type === "bottleneck") {
+      pushBreak({
+        breakPoint: `${m.targetNode} Case Variability`,
+        reason: `${an.sourceDomain} handles "${sourceLabel}" with relatively uniform, measurable thresholds, whereas "${m.targetNode}" in ${targetDomain} faces varied workloads with unpredictable service times.`,
+        innovation: `Split "${m.targetNode}" into complexity-based lanes at intake so routine cases clear rapidly without blocking urgent ones.`,
+        severity: m.strength < 0.15 ? "high" : "medium",
+      });
+    } else if (targetEl?.type === "entity") {
+      const isMethodTerm = /\b(model|reduction|method|algorithm|imaging|simulation|analysis|control|system|sensor)\b/i.test(sourceLabel);
+      pushBreak({
+        breakPoint: isMethodTerm
+          ? `Analytical Mechanism vs. Live ${m.targetNode}`
+          : `Unit Homogeneity (${sourceLabel} vs. ${m.targetNode})`,
+        reason: isMethodTerm
+          ? `"${sourceLabel}" in ${an.sourceDomain} is an analytical or sensing mechanism, whereas "${m.targetNode}" in ${targetDomain} are active agents with varying urgency and waiting tolerance.`
+          : `${an.sourceDomain} treats "${sourceLabel}" as largely interchangeable units, whereas "${m.targetNode}" in ${targetDomain} differ widely in urgency and tolerance for delay.`,
+        innovation: `Classify incoming ${m.targetNode.toLowerCase()} by urgency tier before applying ${an.sourceDomain}'s load-balancing rule.`,
+        severity: "medium",
+      });
+    } else {
+      pushBreak({
+        breakPoint: `${sourceLabel} → ${m.targetNode} Calibration Gap`,
+        reason: `"${sourceLabel}" operates under ${an.sourceDomain} boundary conditions that do not hold 1-to-1 for "${m.targetNode}" in ${targetDomain}.`,
+        innovation: `Calibrate ${an.sourceDomain}'s control thresholds to ${targetDomain} service-time limits and test edge cases under peak load.`,
+        severity: m.strength < 0.15 ? "high" : "medium",
+      });
+    }
+  }
+
+  return failures.slice(0, 3);
 }
 
 function intPct(val: number): number {
@@ -1575,5 +2035,242 @@ export function getAllAnalogies(): CrossDomainAnalogy[] {
   }
   return SEED_ANALOGIES;
 }
+
+/**
+ * Normalize and deduplicate a FullAnalysis payload regardless of whether it came
+ * from the Python ML backend, the TypeScript engine, or precomputed fixtures.
+ */
+export function normalizeFullAnalysis(raw: FullAnalysis, problemOverride?: string): FullAnalysis {
+  const problem = cleanPaperText(problemOverride || raw.problem, raw.problem);
+
+  const elements = (raw.structure?.elements || []).map((el) => ({
+    ...el,
+    name: cleanPaperText(el.name, el.type),
+    description: summarizeAtBoundary(cleanPaperText(el.description, ""), 220),
+  }));
+
+  const structure: ProblemStructure = {
+    summary: cleanPaperText(raw.structure?.summary, ""),
+    abstractPattern: cleanPaperText(raw.structure?.abstractPattern, "Cross-Domain Dynamics"),
+    keywords: dedupeStrings(raw.structure?.keywords || []),
+    elements,
+  };
+
+  const slotCtx: IntuitiveSlotContext = {
+    entity: elements.find((e) => e.type === "entity")?.name || elements[0]?.name,
+    bottleneck: elements.find((e) => e.type === "bottleneck")?.name,
+    constraint: elements.find((e) => e.type === "constraint")?.name,
+    feedback: elements.find((e) => e.type === "feedback")?.name,
+    goal: elements.find((e) => e.type === "goal")?.name,
+    flow: elements.find((e) => e.type === "flow")?.name,
+  };
+
+  // Deduplicate and clean analogies
+  const seenAnalogyKeys = new Set<string>();
+  const analogies: AnalogySuggestion[] = [];
+
+  for (const item of raw.analogies || []) {
+    const cleanTitle = cleanPaperTitle(item.sourceSystem, "Cross-Domain Research System");
+    const cleanDomain = cleanPaperText(item.sourceDomain, "Cross-Domain Science");
+    const dedupeKey = `${cleanDomain.toLowerCase()}::${cleanTitle.toLowerCase()}`;
+    if (seenAnalogyKeys.has(dedupeKey)) continue;
+    seenAnalogyKeys.add(dedupeKey);
+
+    const seenMappings = new Set<string>();
+    const mappings: AnalogyMapping[] = [];
+    for (const m of item.mappings || []) {
+      const src = cleanPaperText(m.sourceNode, "Source Element");
+      const tgt = cleanPaperText(m.targetNode, "Target Element");
+      const mKey = `${src.toLowerCase()}->${tgt.toLowerCase()}`;
+      if (seenMappings.has(mKey)) continue;
+      seenMappings.add(mKey);
+      mappings.push({
+        sourceNode: src,
+        targetNode: tgt,
+        strength: m.strength,
+        reason: cleanPaperText(m.reason, ""),
+      });
+    }
+
+    const cleaned: AnalogySuggestion = {
+      ...item,
+      sourceDomain: cleanDomain,
+      sourceSystem: cleanTitle,
+      analogyName: item.analogyName ? cleanPaperText(item.analogyName) : undefined,
+      url: getCleanPaperUrl(cleanTitle, item.url),
+      mappings,
+      explanation: cleanPaperText(item.explanation, ""),
+      targetProblem: item.targetProblem ? cleanPaperText(item.targetProblem) : undefined,
+      problemMechanism: item.problemMechanism ? cleanPaperText(item.problemMechanism) : undefined,
+      targetSolution: item.targetSolution ? cleanPaperText(item.targetSolution) : undefined,
+      structuralComparison: item.structuralComparison ? cleanPaperText(item.structuralComparison) : undefined,
+      detailedTransferSolution: item.detailedTransferSolution ? cleanPaperText(item.detailedTransferSolution) : undefined,
+      transferableSolutions: dedupeStrings(item.transferableSolutions || []),
+    };
+
+    analogies.push(ensureIntuitiveContent(cleaned, slotCtx));
+  }
+
+  // Deduplicate broken bridge reports
+  const brokenBridgeReports: BrokenBridgeReport[] = (raw.brokenBridgeReports || []).map((report) => {
+    const seenDirect = new Set<string>();
+    const directTransfers = (report.directTransfers || [])
+      .map((d) => ({
+        element: cleanPaperText(d.element),
+        explanation: cleanPaperText(d.explanation),
+      }))
+      .filter((d) => {
+        const k = d.element.toLowerCase();
+        if (!d.element || seenDirect.has(k)) return false;
+        seenDirect.add(k);
+        return true;
+      });
+
+    const seenAdapted = new Set<string>();
+    const adaptedTransfers = (report.adaptedTransfers || [])
+      .map((a) => ({
+        element: cleanPaperText(a.element),
+        adaptation: cleanPaperText(a.adaptation),
+        risk: cleanPaperText(a.risk),
+      }))
+      .filter((a) => {
+        const k = a.element.toLowerCase();
+        if (!a.element || seenAdapted.has(k)) return false;
+        seenAdapted.add(k);
+        return true;
+      });
+
+    const seenFailures = new Set<string>();
+    const failures = (report.failures || [])
+      .map((f) => ({
+        ...f,
+        breakPoint: cleanPaperText(f.breakPoint),
+        reason: cleanPaperText(f.reason),
+        innovation: cleanPaperText(f.innovation),
+      }))
+      .filter((f) => {
+        const k = f.breakPoint.toLowerCase();
+        if (!f.breakPoint || seenFailures.has(k)) return false;
+        seenFailures.add(k);
+        return true;
+      });
+
+    return {
+      analogyId: report.analogyId,
+      directTransfers,
+      adaptedTransfers,
+      failures,
+      innovationOpportunities: dedupeStrings(report.innovationOpportunities || []),
+    };
+  });
+
+  // Deduplicate hybrid solution fields
+  const seenComp = new Set<string>();
+  const components = (raw.hybridSolution?.components || [])
+    .map((c) => ({
+      sourceDomain: cleanPaperText(c.sourceDomain),
+      principle: cleanPaperText(c.principle),
+      contribution: cleanPaperText(c.contribution),
+    }))
+    .filter((c) => {
+      const k = `${c.sourceDomain.toLowerCase()}::${c.principle.toLowerCase()}`;
+      if (!c.sourceDomain || seenComp.has(k)) return false;
+      seenComp.add(k);
+      return true;
+    });
+
+  const hybridSolution: HybridSolution = {
+    name: cleanPaperText(raw.hybridSolution?.name, "Cross-Domain Synthesis"),
+    description: cleanPaperText(raw.hybridSolution?.description, ""),
+    components,
+    synthesis: cleanPaperText(raw.hybridSolution?.synthesis, ""),
+    risks: dedupeStrings(raw.hybridSolution?.risks || []),
+    testingRecommendations: dedupeStrings(raw.hybridSolution?.testingRecommendations || []),
+  };
+
+  // Deduplicate impact problems
+  const seenImpact = new Set<string>();
+  const impactProblems: ImpactProblem[] = [];
+  for (const imp of raw.impactProblems || []) {
+    const title = cleanPaperTitle(imp.title, "");
+    if (!title) continue;
+    const key = title.toLowerCase();
+    if (seenImpact.has(key)) continue;
+    seenImpact.add(key);
+    impactProblems.push({
+      ...imp,
+      title,
+      domain: cleanPaperText(imp.domain, "Cross-Domain Science"),
+      description: summarizeAtBoundary(cleanPaperText(imp.description, ""), 220),
+      scale: cleanPaperText(imp.scale, ""),
+    });
+  }
+
+  // Clean matched pattern and ensure domainCount always matches the displayed unique-domain examples
+  let matchedPattern: StructuralPattern | null = null;
+  if (raw.matchedPattern) {
+    const seenPatternDomains = new Set<string>();
+    const cleanExamples = [];
+    for (const ex of raw.matchedPattern.examples || []) {
+      if (cleanExamples.length >= 6) break;
+      const domain = cleanPaperText(ex.domain, "Cross-Domain Science");
+      const domKey = domain.toLowerCase();
+      if (seenPatternDomains.has(domKey)) continue;
+      seenPatternDomains.add(domKey);
+      cleanExamples.push({
+        ...ex,
+        domain,
+        problem: cleanPaperTitle(ex.problem),
+        solution: extractPlainMechanismSentence(ex.solution, ex.problem, 160),
+        outcome: cleanPaperText(ex.outcome, ""),
+      });
+    }
+
+    const syncedCount = cleanExamples.length > 0 ? cleanExamples.length : raw.matchedPattern.domainCount;
+    const rawDesc = cleanPaperText(raw.matchedPattern.abstractDescription);
+    const syncedDesc = rawDesc.replace(
+      /\brecurring across \d+ distinct domains\b/i,
+      `recurring across ${syncedCount} distinct domains`
+    );
+
+    matchedPattern = {
+      ...raw.matchedPattern,
+      name: cleanPaperText(raw.matchedPattern.name),
+      abstractDescription: syncedDesc,
+      domainCount: syncedCount,
+      commonSolutions: dedupeStrings(
+        (raw.matchedPattern.commonSolutions || []).map((s) => extractPlainMechanismSentence(s, "", 160)),
+        5
+      ),
+      commonFailures: dedupeStrings(raw.matchedPattern.commonFailures || [], 3),
+      examples: cleanExamples,
+    };
+  }
+
+  // Clean Wikipedia enrichment if present
+  const wikiEnrichment = raw.wikiEnrichment
+    ? {
+        ...raw.wikiEnrichment,
+        title: cleanPaperTitle(raw.wikiEnrichment.title),
+        domain: cleanPaperText(raw.wikiEnrichment.domain),
+        causalDescription: cleanPaperText(raw.wikiEnrichment.causalDescription),
+        relatedConcepts: dedupeStrings(raw.wikiEnrichment.relatedConcepts || [], 12),
+        sourceUrl: getCleanPaperUrl(raw.wikiEnrichment.title, raw.wikiEnrichment.sourceUrl),
+      }
+    : raw.wikiEnrichment;
+
+  return {
+    ...raw,
+    problem,
+    structure,
+    analogies,
+    brokenBridgeReports,
+    hybridSolution,
+    impactProblems,
+    matchedPattern,
+    wikiEnrichment,
+  };
+}
+
 
 

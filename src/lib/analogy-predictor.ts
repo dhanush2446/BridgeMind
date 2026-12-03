@@ -20,6 +20,15 @@
    ══════════════════════════════════════════════════════════════ */
 
 import { getDb } from "./db";
+import { cleanPaperText, cleanPaperTitle, extractPlainMechanismSentence, summarizeAtBoundary } from "./paper-utils";
+
+export interface PredictionContext {
+  queryDomain?: string;
+  abstractPattern?: string;
+  entity?: string;
+  bottleneck?: string;
+  constraint?: string;
+}
 
 /* ── Types ── */
 
@@ -184,37 +193,96 @@ function countExistingAnalogies(domA: string, domB: string): number {
 }
 
 /**
- * Predict novel bridges between domains.
+ * Fetch a concise, plain-English mechanism example from the DB for a domain & target pattern.
+ */
+function getDomainMechanismExample(
+  domain: string,
+  preferredPatterns: string[]
+): { title: string; mechanism: string } | null {
+  try {
+    const db = getDb();
+    for (const pat of preferredPatterns.filter(Boolean)) {
+      const row: any = db.prepare(`
+        SELECT title, solution FROM case_studies
+        WHERE domain = ? AND abstract_pattern = ? AND solution IS NOT NULL AND length(solution) > 25
+        ORDER BY RANDOM()
+        LIMIT 1
+      `).get(domain, pat);
+      if (row) {
+        return {
+          title: cleanPaperTitle(row.title),
+          mechanism: extractPlainMechanismSentence(row.solution, row.title, 115),
+        };
+      }
+    }
+
+    const fallback: any = db.prepare(`
+      SELECT title, solution FROM case_studies
+      WHERE domain = ? AND solution IS NOT NULL AND length(solution) > 25
+      ORDER BY RANDOM()
+      LIMIT 1
+    `).get(domain);
+    if (fallback) {
+      return {
+        title: cleanPaperTitle(fallback.title),
+        mechanism: extractPlainMechanismSentence(fallback.solution, fallback.title, 115),
+      };
+    }
+  } catch {
+    // Ignore DB lookup issues and fall back cleanly
+  }
+  return null;
+}
+
+/**
+ * Predict novel bridges between domains, optionally tailored to an analyzed problem.
  */
 export function predictNovelBridges(
   topN = 15,
-  minNovelty = 0.2
+  minNovelty = 0.2,
+  context?: PredictionContext
 ): PredictedBridge[] {
   const { domains, patterns, matrix, domainPaperCounts } = buildCoOccurrenceMatrix();
   const n = domains.length;
 
   if (n < 2) return [];
 
-  // Compute all pairwise similarities
-  const predictions: PredictedBridge[] = [];
+  const targetPattern = context?.abstractPattern?.trim() || "";
+  const targetDomainLower = context?.queryDomain?.trim().toLowerCase() || "";
+  const patternKeywords = targetPattern
+    .toLowerCase()
+    .split(/[\s&]+/)
+    .filter((w) => w.length > 3);
+
+  const scoredCandidates: {
+    i: number;
+    j: number;
+    domA: string;
+    domB: string;
+    structSim: number;
+    domDist: number;
+    existingCount: number;
+    existingRatio: number;
+    noveltyScore: number;
+    confidence: number;
+    sharedPatterns: string[];
+    uniqueA: string[];
+    uniqueB: string[];
+    relevanceScore: number;
+  }[] = [];
 
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
       const domA = domains[i];
       const domB = domains[j];
 
-      // Structural similarity from pattern vectors
       const structSim = cosineSimilarity(matrix[i], matrix[j]);
-
-      // Domain conceptual distance
       const domDist = getDomainDistance(domA, domB);
 
-      // Existing connections
       const existingCount = countExistingAnalogies(domA, domB);
       const maxExpected = Math.min(domainPaperCounts[domA] || 1, domainPaperCounts[domB] || 1);
       const existingRatio = Math.min(1.0, existingCount / Math.max(maxExpected * 0.1, 1));
 
-      // Find shared and unique patterns
       const sharedPatterns: string[] = [];
       const uniqueA: string[] = [];
       const uniqueB: string[] = [];
@@ -227,14 +295,19 @@ export function predictNovelBridges(
         else if (!inA && inB) uniqueB.push(patterns[p]);
       }
 
-      // NOVELTY SCORE = structural_similarity × domain_distance × (1 - existing_ratio)
-      // High similarity + high distance + low existing connections = goldmine
+      // Order shared patterns so ones matching the analyzed problem appear first
+      if (targetPattern) {
+        sharedPatterns.sort((a, b) => {
+          const scoreA = a === targetPattern ? 2 : patternKeywords.some((k) => a.toLowerCase().includes(k)) ? 1 : 0;
+          const scoreB = b === targetPattern ? 2 : patternKeywords.some((k) => b.toLowerCase().includes(k)) ? 1 : 0;
+          return scoreB - scoreA;
+        });
+      }
+
       const rawNovelty = structSim * Math.pow(Math.max(domDist, 0.1), 1.2) * (1 - existingRatio);
       const noveltyScore = Math.min(0.98, Math.round(rawNovelty * 10000) / 10000);
-
       if (noveltyScore < minNovelty) continue;
 
-      // Confidence based on data quality
       const dataQuality = Math.min(1.0, (
         (domainPaperCounts[domA] || 0) + (domainPaperCounts[domB] || 0)
       ) / 100);
@@ -243,64 +316,131 @@ export function predictNovelBridges(
         * 10000
       ) / 10000);
 
-      // Generate transfer suggestion
-      const suggestedTransfer = generateTransferSuggestion(
-        domA, domB, sharedPatterns, uniqueA, uniqueB
-      );
+      // Problem-relevance weighting when invoked from /analyze
+      let relevanceBonus = 0;
+      if (targetDomainLower && targetDomainLower !== "general") {
+        if (domA.toLowerCase() === targetDomainLower || domB.toLowerCase() === targetDomainLower) {
+          relevanceBonus += 0.35;
+        }
+      }
+      if (targetPattern) {
+        const allPat = [...sharedPatterns, ...uniqueA, ...uniqueB];
+        if (sharedPatterns.includes(targetPattern)) relevanceBonus += 0.30;
+        else if (allPat.some((p) => p === targetPattern)) relevanceBonus += 0.18;
+        else if (allPat.some((p) => patternKeywords.some((k) => p.toLowerCase().includes(k)))) relevanceBonus += 0.10;
+      }
 
-      predictions.push({
-        id: `pred-${i}-${j}`,
-        domainA: domA,
-        domainB: domB,
-        structuralSimilarity: Math.round(structSim * 10000) / 10000,
-        domainDistance: Math.round(domDist * 10000) / 10000,
-        existingConnectionStrength: existingRatio,
+      scoredCandidates.push({
+        i,
+        j,
+        domA,
+        domB,
+        structSim,
+        domDist,
+        existingCount,
+        existingRatio,
         noveltyScore,
         confidence,
-        sharedPatterns: sharedPatterns.slice(0, 5),
-        uniquePatternsA: uniqueA.slice(0, 3),
-        uniquePatternsB: uniqueB.slice(0, 3),
-        suggestedMechanismTransfer: suggestedTransfer,
-        potentialImpact: classifyImpact(noveltyScore, domDist, sharedPatterns.length),
+        sharedPatterns,
+        uniqueA,
+        uniqueB,
+        relevanceScore: noveltyScore + relevanceBonus,
       });
     }
   }
 
-  // Sort by novelty score (descending)
-  predictions.sort((a, b) => b.noveltyScore - a.noveltyScore);
+  scoredCandidates.sort((a, b) => b.relevanceScore - a.relevanceScore);
 
-  return predictions.slice(0, topN);
+  return scoredCandidates.slice(0, topN).map((c, idx) => ({
+    id: `pred-${c.i}-${c.j}`,
+    domainA: c.domA,
+    domainB: c.domB,
+    structuralSimilarity: Math.round(c.structSim * 10000) / 10000,
+    domainDistance: Math.round(c.domDist * 10000) / 10000,
+    existingConnectionStrength: c.existingRatio,
+    noveltyScore: c.noveltyScore,
+    confidence: c.confidence,
+    sharedPatterns: c.sharedPatterns.slice(0, 5),
+    uniquePatternsA: c.uniqueA.slice(0, 3),
+    uniquePatternsB: c.uniqueB.slice(0, 3),
+    suggestedMechanismTransfer: generateTransferSuggestion(
+      c.domA,
+      c.domB,
+      c.sharedPatterns,
+      c.uniqueA,
+      c.uniqueB,
+      c.existingCount,
+      idx,
+      context
+    ),
+    potentialImpact: classifyImpact(c.noveltyScore, c.domDist, c.sharedPatterns.length),
+  }));
 }
 
 /**
- * Generate a natural language transfer suggestion.
+ * Generate a distinct, problem-grounded transfer prediction backed by real DB mechanisms.
  */
 function generateTransferSuggestion(
   domA: string,
   domB: string,
   shared: string[],
   uniqueA: string[],
-  uniqueB: string[]
+  uniqueB: string[],
+  existingCount: number,
+  cardIdx: number,
+  context?: PredictionContext
 ): string {
-  if (shared.length > 0) {
-    const sharedStr = shared.slice(0, 2).join("\" and \"");
-    if (uniqueA.length > 0 && uniqueB.length > 0) {
-      return `🔮 PREDICTED NOVEL BRIDGE: ${domA} and ${domB} share the structural patterns "${sharedStr}" but have ZERO existing cross-domain analogies. ` +
-        `${domA} has unique expertise in "${uniqueA[0]}" while ${domB} has solved "${uniqueB[0]}" — ` +
-        `transferring these complementary mechanisms could produce a first-of-its-kind solution.`;
-    }
-    return `🔮 PREDICTED BRIDGE: Both ${domA} and ${domB} exhibit "${sharedStr}" dynamics, ` +
-      `but no one has connected these fields. The structural isomorphism suggests direct mechanism transfer is possible.`;
+  const focusPattern =
+    (context?.abstractPattern && shared.includes(context.abstractPattern)
+      ? context.abstractPattern
+      : shared[0]) || "shared bottleneck dynamics";
+
+  const exA = getDomainMechanismExample(domA, [focusPattern, ...uniqueA]);
+  const exB = getDomainMechanismExample(domB, [focusPattern, ...uniqueB]);
+
+  const gapNote =
+    existingCount === 0
+      ? "no direct analogies exist between these fields yet"
+      : `only ${existingCount} existing cross-domain link${existingCount > 1 ? "s" : ""} exist`;
+
+  const targetBottleneck = context?.bottleneck ? context.bottleneck.toLowerCase() : "";
+  const targetEntity = context?.entity ? context.entity.toLowerCase() : "";
+
+  const mechA = exA
+    ? summarizeAtBoundary(exA.mechanism.replace(/[.!?]+$/g, ""), 125, { preferSentence: true })
+    : `${domA}'s ${uniqueA[0] || focusPattern} methods`;
+  const mechB = exB
+    ? summarizeAtBoundary(exB.mechanism.replace(/[.!?]+$/g, ""), 125, { preferSentence: true })
+    : `${domB}'s ${uniqueB[0] || focusPattern} methods`;
+
+  // Rotate natural phrasing across cards so each prediction reads distinctly
+  const style = cardIdx % 3;
+  if (style === 0) {
+    return (
+      `Both ${domA} and ${domB} address "${focusPattern}", even though ${gapNote}. ` +
+      `${domA} achieves this via ${mechA}, while ${domB} uses ${mechB}.` +
+      (targetBottleneck
+        ? ` For ${targetEntity || "your workflow"}, combining these two approaches offers a fresh way to ease ${targetBottleneck}.`
+        : ` Combining them creates an untested cross-domain transfer path.`)
+    );
   }
 
-  if (uniqueA.length > 0 && uniqueB.length > 0) {
-    return `🔮 SPECULATIVE BRIDGE: ${domA} ("${uniqueA[0]}") and ${domB} ("${uniqueB[0]}") ` +
-      `address different structural challenges, but their underlying constraint-satisfaction patterns may be complementary. ` +
-      `Combining ${domA}'s approach with ${domB}'s domain constraints could yield an unprecedented hybrid solution.`;
+  if (style === 1) {
+    return (
+      `Untapped overlap around "${focusPattern}" (${gapNote}): ` +
+      `${domA} brings "${mechA}", which complements ${domB}'s "${mechB}".` +
+      (targetBottleneck
+        ? ` Adapting ${domA}'s rule with ${domB}'s safeguards can directly reduce ${targetBottleneck}.`
+        : ` Cross-applying these mechanisms bridges a gap neither field has explored together.`)
+    );
   }
 
-  return `🔮 POTENTIAL BRIDGE: Structural analysis suggests ${domA} and ${domB} may have undiscovered ` +
-    `mechanism parallels. Further investigation recommended.`;
+  return (
+    `In ${domA}, teams handle "${uniqueA[0] || focusPattern}" through ${mechA}; ` +
+    `meanwhile, ${domB} addresses "${uniqueB[0] || focusPattern}" via ${mechB}. ` +
+    `Because ${gapNote}, transferring solutions between ${domA} and ${domB} is especially promising` +
+    (targetBottleneck ? ` for relieving ${targetBottleneck}.` : `.`)
+  );
 }
 
 /**
@@ -380,21 +520,40 @@ export function runMatrixCompletion(): MatrixCompletionResult {
 }
 
 /**
- * Get predictions relevant to a specific domain or problem.
+ * Get predictions relevant to a specific domain and optional problem context.
  */
-export function getPredictionsForDomain(domain: string, topN = 6): PredictedBridge[] {
-  const allPredictions = predictNovelBridges(60, 0.08);
+export function getPredictionsForDomain(
+  domain: string,
+  topN = 6,
+  context?: PredictionContext
+): PredictedBridge[] {
+  const effectiveContext: PredictionContext = {
+    ...context,
+    queryDomain: context?.queryDomain || domain,
+  };
+  const allPredictions = predictNovelBridges(80, 0.08, effectiveContext);
+  const domLower = (domain || "").toLowerCase();
+  const targetPattern = (context?.abstractPattern || "").toLowerCase();
+
   const matched = allPredictions
-    .filter(p => p.domainA.toLowerCase() === domain.toLowerCase() || 
-                 p.domainB.toLowerCase() === domain.toLowerCase() ||
-                 p.domainA.toLowerCase().includes(domain.toLowerCase()) ||
-                 p.domainB.toLowerCase().includes(domain.toLowerCase()))
+    .filter((p) => {
+      const domHit =
+        domLower &&
+        domLower !== "general" &&
+        (p.domainA.toLowerCase() === domLower ||
+          p.domainB.toLowerCase() === domLower ||
+          p.domainA.toLowerCase().includes(domLower) ||
+          p.domainB.toLowerCase().includes(domLower));
+      const patHit =
+        targetPattern &&
+        p.sharedPatterns.some((sp) => sp.toLowerCase() === targetPattern);
+      return domHit || patHit;
+    })
     .slice(0, topN);
 
-  if (matched.length >= 3) return matched;
+  if (matched.length >= topN) return matched;
 
-  // If few direct domain matches, supplement with top global novel bridges
-  const seenIds = new Set(matched.map(m => m.id));
+  const seenIds = new Set(matched.map((m) => m.id));
   for (const pred of allPredictions) {
     if (matched.length >= topN) break;
     if (!seenIds.has(pred.id)) {

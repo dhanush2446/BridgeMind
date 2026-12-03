@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { analyzeProblem } from "@/lib/analogy-engine";
+import { analyzeProblem, normalizeFullAnalysis } from "@/lib/analogy-engine";
 import { discoverMechanism } from "@/lib/mechanism-discovery";
 import { completeStructure } from "@/lib/structural-completion";
 import { getPredictionsForDomain } from "@/lib/analogy-predictor";
@@ -71,11 +71,21 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 3. Predicted Bridges
+    // 3. Predicted Bridges (grounded in the analyzed problem domain, pattern, and bottleneck)
     if (!baseAnalysis.predictedBridges) {
       try {
-        const queryDomain = baseAnalysis.analogies?.[0]?.sourceDomain ? "General" : "Healthcare";
-        baseAnalysis.predictedBridges = getPredictionsForDomain(queryDomain, 8);
+        const inferredDomain =
+          baseAnalysis.impactProblems?.[0]?.scale?.split("→")[1]?.trim() ||
+          baseAnalysis.analogies?.[0]?.sourceDomain ||
+          "General";
+        const elements = baseAnalysis.structure?.elements || [];
+        baseAnalysis.predictedBridges = getPredictionsForDomain(inferredDomain, 6, {
+          queryDomain: inferredDomain,
+          abstractPattern: baseAnalysis.structure?.abstractPattern,
+          entity: elements.find((e: any) => e.type === "entity")?.name,
+          bottleneck: elements.find((e: any) => e.type === "bottleneck")?.name,
+          constraint: elements.find((e: any) => e.type === "constraint")?.name,
+        });
       } catch (err) {
         console.warn("[API Route] Analogy prediction failed:", err);
       }
@@ -111,8 +121,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Normalize & deduplicate all result fields consistently across Python and TypeScript engines
+    const normalizedAnalysis = normalizeFullAnalysis(baseAnalysis, trimmedProblem);
+
     return NextResponse.json({
-      ...baseAnalysis,
+      ...normalizedAnalysis,
       mlPowered,
       engineInfo: mlPowered
         ? "Python ML Backend + V2 Engines (Mechanism · Completion · Predictions · Wikipedia)"
