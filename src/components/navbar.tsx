@@ -11,7 +11,6 @@ const PUBLIC_NAV_ITEMS = [
 ];
 
 const V2_NAV_ITEMS = [
-  { path: "/studio", label: "Diagram Studio", icon: "✏️", desc: "Interactive canvas for problem flowcharts and bottlenecks." },
   { path: "/simulate", label: "Simulator", icon: "⚙️", desc: "4-stage mechanism transfer & boundary stress test simulator." },
   { path: "/matrix", label: "Domain Matrix", icon: "📊", desc: "10x10 cross-domain isomorphism transferability heatmap." },
   { path: "/patterns", label: "Pattern Library", icon: "📐", desc: "Atlas of recurring abstract problem patterns across sciences." },
@@ -213,7 +212,7 @@ export default function NavBar() {
               <div className={styles.portalTitleGroup}>
                 <span className={styles.portalBadge}>V2 STAGING PORTAL</span>
                 <h2>Next Version Features</h2>
-                <p>These 5 modules are hidden from public view and staged for the upcoming V2 release.</p>
+                <p>These {V2_NAV_ITEMS.length} modules are hidden from public view and staged for the upcoming V2 release.</p>
               </div>
               <button className={styles.portalCloseBtn} onClick={() => setShowV2Portal(false)}>✕</button>
             </div>
