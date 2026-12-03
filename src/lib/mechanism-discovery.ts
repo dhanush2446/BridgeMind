@@ -64,61 +64,90 @@ export interface DiscoveredMechanism {
   mechanismSummary: string;
 }
 
-/* ── Causal Indicator Lexicon ── */
+/* ── Causal Indicator Lexicon (bounded within clause punctuation) ── */
 
 const CAUSAL_INDICATORS: { pattern: RegExp; type: CausalLink["type"]; confidence: number }[] = [
-  // Direct causation
-  { pattern: /(\w[\w\s]{2,30}?)\s+(?:causes?|leads?\s+to|results?\s+in|produces?|generates?|creates?)\s+(\w[\w\s]{2,30})/gi, type: "triggers", confidence: 0.9 },
+  // Direct causation (word-boundary anchored so words are never sliced mid-token)
+  { pattern: /\b([a-z0-9][^.,;!?]{2,60}?)\s+(?:causes?|leads?\s+to|results?\s+in|produces?|generates?|creates?)\s+([a-z0-9][^.,;!?]{2,60}?)(?=$|[.,;!?])/gi, type: "triggers", confidence: 0.9 },
   // Conditional causation
-  { pattern: /(?:when|if|as)\s+(\w[\w\s]{2,25}?)\s+(?:increases?|rises?|grows?)[,;]?\s+(?:then\s+)?(\w[\w\s]{2,25}?)\s+(?:also\s+)?(?:increases?|rises?|grows?)/gi, type: "amplifies", confidence: 0.85 },
-  { pattern: /(?:when|if|as)\s+(\w[\w\s]{2,25}?)\s+(?:increases?|rises?|grows?)[,;]?\s+(?:then\s+)?(\w[\w\s]{2,25}?)\s+(?:decreases?|falls?|drops?|shrinks?)/gi, type: "inhibits", confidence: 0.85 },
+  { pattern: /(?:when|if|as)\s+\b([a-z0-9][^.,;!?]{2,45}?)\s+(?:increases?|rises?|grows?|surges?)[,;]?\s+(?:then\s+)?([a-z0-9][^.,;!?]{2,45}?)\s+(?:also\s+)?(?:increases?|rises?|grows?|worsens?)/gi, type: "amplifies", confidence: 0.85 },
+  { pattern: /(?:when|if|as)\s+\b([a-z0-9][^.,;!?]{2,45}?)\s+(?:increases?|rises?|grows?|surges?)[,;]?\s+(?:then\s+)?([a-z0-9][^.,;!?]{2,45}?)\s+(?:decreases?|falls?|drops?|shrinks?|slows?)/gi, type: "inhibits", confidence: 0.85 },
   // Enable / require
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:enables?|allows?|permits?|facilitates?)\s+(\w[\w\s]{2,25})/gi, type: "enables", confidence: 0.8 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:enables?|allows?|permits?|facilitates?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "enables", confidence: 0.8 },
   // Regulation / control
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:regulates?|controls?|governs?|modulates?|maintains?)\s+(\w[\w\s]{2,25})/gi, type: "regulates", confidence: 0.85 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:regulates?|controls?|governs?|modulates?|maintains?|balances?|throttles?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "regulates", confidence: 0.85 },
   // Degradation / failure
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:degrades?|damages?|destroys?|disrupts?|undermines?|collapses?)\s+(\w[\w\s]{2,25})/gi, type: "degrades", confidence: 0.8 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:degrades?|damages?|destroys?|disrupts?|undermines?|collapses?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "degrades", confidence: 0.8 },
   // Feedback patterns
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:feeds?\s+back|reinforces?|amplifies?\s+itself)/gi, type: "amplifies", confidence: 0.9 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:feeds?\s+back\s+(?:into|to)?|reinforces?|amplifies?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "amplifies", confidence: 0.9 },
   // Trigger patterns
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:triggers?|initiates?|activates?|starts?|sparks?)\s+(\w[\w\s]{2,25})/gi, type: "triggers", confidence: 0.85 },
-  // Inhibition  
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:inhibits?|blocks?|prevents?|suppresses?|limits?)\s+(\w[\w\s]{2,25})/gi, type: "inhibits", confidence: 0.85 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:triggers?|initiates?|activates?|starts?|sparks?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "triggers", confidence: 0.85 },
+  // Inhibition
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:inhibits?|blocks?|prevents?|suppresses?|limits?|caps?|restricts?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "inhibits", confidence: 0.85 },
   // Reduction / decrease
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:reduces?|decreases?|lowers?|diminishes?|lessens?)\s+(\w[\w\s]{2,25})/gi, type: "inhibits", confidence: 0.8 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:reduces?|decreases?|lowers?|diminishes?|lessens?|mitigates?|relieves?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "inhibits", confidence: 0.8 },
   // Increase / amplification
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:increases?|raises?|heightens?|elevates?|boosts?|intensifies?)\s+(\w[\w\s]{2,25})/gi, type: "amplifies", confidence: 0.8 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:increases?|raises?|heightens?|elevates?|boosts?|intensifies?|amplifies?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "amplifies", confidence: 0.8 },
   // Dependency
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:requires?|depends?\s+on|relies?\s+on|needs?)\s+(\w[\w\s]{2,25})/gi, type: "enables", confidence: 0.75 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:requires?|depends?\s+on|relies?\s+on|needs?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "enables", confidence: 0.75 },
   // Driving force
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:drives?|forces?|compels?|pushes?)\s+(\w[\w\s]{2,25})/gi, type: "triggers", confidence: 0.85 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:drives?|forces?|compels?|pushes?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "triggers", confidence: 0.85 },
   // Contribution
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:contributes?\s+to|adds?\s+to)\s+(\w[\w\s]{2,25})/gi, type: "amplifies", confidence: 0.7 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:contributes?\s+to|adds?\s+to)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "amplifies", confidence: 0.7 },
   // Exacerbation / worsening
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:worsens?|exacerbates?|aggravates?|compounds?)\s+(\w[\w\s]{2,25})/gi, type: "amplifies", confidence: 0.85 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:worsens?|exacerbates?|aggravates?|compounds?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "amplifies", confidence: 0.85 },
   // Improvement
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:improves?|enhances?|strengthens?|accelerates?)\s+(\w[\w\s]{2,25})/gi, type: "enables", confidence: 0.8 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:improves?|enhances?|strengthens?|accelerates?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "enables", confidence: 0.8 },
   // Impact / affect
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:affects?|impacts?|influences?)\s+(\w[\w\s]{2,25})/gi, type: "enables", confidence: 0.65 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:affects?|impacts?|influences?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "enables", confidence: 0.65 },
   // Transformation
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:transforms?|converts?|turns?\s+into)\s+(\w[\w\s]{2,25})/gi, type: "enables", confidence: 0.75 },
-  // Making / rendering
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:makes?|renders?)\s+(\w[\w\s]{2,25}?)\s+(?:more|less|un|im)/gi, type: "enables", confidence: 0.7 },
-  // Overwhelm / overload
-  { pattern: /(\w[\w\s]{2,25}?)\s+(?:overwhelms?|overloads?|saturates?|floods?|strains?)\s+(\w[\w\s]{2,25})/gi, type: "degrades", confidence: 0.85 },
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:transforms?|converts?|turns?\s+into)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "enables", confidence: 0.75 },
+  // Overwhelm / overload / congestion
+  { pattern: /\b([a-z0-9][^.,;!?]{2,55}?)\s+(?:overwhelms?|overloads?|saturates?|floods?|strains?|congests?|clogs?)\s+([a-z0-9][^.,;!?]{2,55}?)(?=$|[.,;!?])/gi, type: "degrades", confidence: 0.85 },
 ];
 
-/* ── Role Classification Keywords ── */
+/* ── Expanded Role Classification Keywords ── */
 
 const ROLE_INDICATORS: Record<MechanismNode["role"], string[]> = {
-  source: ["input", "arrival", "origin", "generator", "producer", "supplier", "emitter", "source", "stimulus", "demand"],
-  sink: ["output", "destination", "consumer", "receiver", "discharge", "target", "goal", "result"],
-  processor: ["process", "transform", "convert", "compute", "calculate", "filter", "sort", "analyze", "metabolize"],
-  buffer: ["buffer", "queue", "cache", "reservoir", "storage", "pool", "accumulator", "tank", "inventory"],
-  regulator: ["controller", "regulator", "governor", "thermostat", "valve", "gate", "switch", "feedback", "moderator"],
-  sensor: ["sensor", "detector", "monitor", "observer", "indicator", "meter", "gauge", "receptor"],
-  actuator: ["actuator", "effector", "motor", "pump", "compressor", "valve", "mechanism", "executor"],
-  conductor: ["channel", "pipe", "wire", "pathway", "conduit", "route", "link", "connection", "network", "medium"],
+  regulator: [
+    "controller", "regulator", "governor", "thermostat", "valve", "gate", "switch",
+    "feedback", "moderator", "triage", "scheduler", "dispatcher", "protocol",
+    "policy", "priority", "quota", "throttle", "limiter", "balancer", "overload", "overwhelm",
+  ],
+  sensor: [
+    "sensor", "detector", "monitor", "monitors", "monitoring", "observer", "indicator",
+    "meter", "gauge", "receptor", "tracking", "detection", "diagnostic", "inspection",
+    "telemetry", "imaging", "drone", "alert",
+  ],
+  actuator: [
+    "actuator", "effector", "motor", "pump", "compressor", "mechanism", "executor",
+    "heater", "cooler", "staff", "nurse", "doctor", "driver", "worker", "agent",
+    "robot", "server", "reroute",
+  ],
+  source: [
+    "input", "arrival", "arrivals", "arriving", "origin", "generator", "producer", "supplier",
+    "emitter", "source", "stimulus", "demand", "patient", "patients", "vehicle", "traffic",
+    "packet", "request", "order", "surge", "spike", "load", "debris", "population",
+  ],
+  buffer: [
+    "buffer", "queue", "queues", "cache", "reservoir", "storage", "pool", "accumulator",
+    "tank", "inventory", "room", "rooms", "bed", "beds", "waiting", "holding",
+    "backlog", "capacity", "parking", "lane", "lanes",
+  ],
+  conductor: [
+    "channel", "pipe", "wire", "pathway", "conduit", "route", "routing", "link",
+    "connection", "network", "medium", "flow", "stream", "cascade", "cascading",
+    "propagation", "spread", "handoff", "chain", "pipeline", "distribution",
+  ],
+  processor: [
+    "process", "transform", "convert", "compute", "calculate", "filter", "sort",
+    "analyze", "metabolize", "treatment", "compile", "synthesis", "assess",
+  ],
+  sink: [
+    "output", "destination", "consumer", "receiver", "discharge", "target", "goal",
+    "result", "delay", "delays", "failure", "burnout", "deterioration", "breakdown",
+    "loss", "crash", "outage", "deadlock", "exhaustion", "overflow", "congestion", "overheating",
+  ],
 };
 
 /* ── Chain Type Classifiers ── */
@@ -126,7 +155,7 @@ const ROLE_INDICATORS: Record<MechanismNode["role"], string[]> = {
 const CHAIN_TYPE_INDICATORS: Record<CausalChain["chainType"], string[]> = {
   "positive-feedback": ["positive feedback", "reinforcing", "amplifying", "exponential growth", "snowball", "vicious cycle", "virtuous cycle"],
   "negative-feedback": ["negative feedback", "stabilizing", "homeostasis", "equilibrium", "damping", "self-correcting", "thermostat"],
-  "cascade": ["cascade", "domino", "chain reaction", "avalanche", "ripple effect", "contagion", "propagation"],
+  "cascade": ["cascade", "cascading", "domino", "chain reaction", "avalanche", "ripple effect", "contagion", "propagation"],
   "buffered": ["buffer", "capacitor", "reservoir", "damper", "shock absorber", "cache", "accumulator"],
   "linear": ["linear", "sequential", "pipeline", "assembly line", "conveyor", "one-way"],
   "cyclic": ["cycle", "oscillation", "periodic", "rhythm", "alternating", "wave", "rotation"],
@@ -134,45 +163,175 @@ const CHAIN_TYPE_INDICATORS: Record<CausalChain["chainType"], string[]> = {
 
 /* ── Core Functions ── */
 
+const REINFORCING_LOOP_RE =
+  /\b(cascade|cascading|feedback|spiral|vicious\s+cycle|snowball|compound\w*|worsen\w*|exacerbat\w*|re-?enter|backpressure|domino|chain\s+reaction|loop)\b/i;
+
+const REGULATING_LOOP_RE =
+  /\b(negative\s+feedback|thermostat|homeostasis|self-correct\w*|dampen\w*|stabiliz\w*|regulat\w*|throttle\w*)\b/i;
+
 /**
- * Extract causal links from natural language text using pattern matching.
+ * Normalize a clause into a concise, readable mechanism node label.
+ */
+function normalizeClauseNodeLabel(clause: string): string {
+  const cleaned = cleanPhrase(clause)
+    .replace(/\b(?:is|are|was|were|get|gets|become|becomes|through\s+the\s+system|across\s+the\s+system|during\s+peak\s+hours)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!cleaned) return "";
+
+  // Convert common verb clauses into clean noun-phrase mechanism labels
+  if (/\boverwhelmed?\b/i.test(cleaned)) {
+    const subj = cleaned.replace(/\b(?:is|are|was|were|get|gets)?\s*overwhelmed?\b/i, "").trim();
+    return subj ? `${subj} Overload` : "Capacity Overload";
+  }
+  if (/\boverloaded?\b/i.test(cleaned)) {
+    const subj = cleaned.replace(/\b(?:is|are|was|were|get|gets)?\s*overloaded?\b/i, "").trim();
+    return subj ? `${subj} Overload` : "System Overload";
+  }
+  if (/\bback(?:s|ing)?\s+up\b/i.test(cleaned)) {
+    const subj = cleaned
+      .replace(/\b(?:queues?\s+)?back(?:s|ing)?\s+up\b/i, "")
+      .trim();
+    return subj ? `${subj} Queue Backlog` : "Queue Backlog";
+  }
+  if (/\bcascade[sd]?\b/i.test(cleaned)) {
+    const subj = cleaned.replace(/\bcascade[sd]?\b/i, "").trim();
+    return subj ? `Cascading ${subj}` : "Cascading Propagation";
+  }
+  if (/\barrive[sd]?\s+(\w+)/i.test(cleaned)) {
+    const m = cleaned.match(/^(.+?)\s+arrive[sd]?\s+(\w+)/i);
+    if (m) {
+      const actor = cleanPhrase(m[1]).replace(/s$/i, "");
+      const adv = m[2].toLowerCase();
+      return adv === "unpredictably" || adv === "unexpectedly"
+        ? `Unpredictable ${actor} Arrivals`
+        : `${actor} Arrivals`;
+    }
+  }
+
+  return cleanPhrase(cleaned);
+}
+
+function inferLinkTypeFromClauses(causeClause: string, effectClause: string): CausalLink["type"] {
+  const causeLower = causeClause.toLowerCase();
+  const effectLower = effectClause.toLowerCase();
+
+  if (/\b(overwhelm|overload|saturat|congest|degrad|fail|collapse|burnout|deteriorat|back\s+up)\b/.test(effectLower)) {
+    return "degrades";
+  }
+  if (/\b(regulat|control|stabiliz|balanc|dampen|throttl)\b/.test(causeLower)) {
+    return "regulates";
+  }
+  if (/\b(cascade|amplif|worsen|compound|escalat|spread|grow|surge|spike|snowball)\b/.test(`${causeLower} ${effectLower}`)) {
+    return "amplifies";
+  }
+  if (/\b(limit|block|inhibit|prevent|restrict|reduce|delay)\b/.test(causeLower)) {
+    return "inhibits";
+  }
+  return "triggers";
+}
+
+/**
+ * Extract causal links from natural language text using explicit patterns,
+ * clause-level "because" / passive relations, and ordered progression fallback.
  */
 export function extractCausalLinks(text: string): CausalLink[] {
   const links: CausalLink[] = [];
   const seen = new Set<string>();
 
-  for (const indicator of CAUSAL_INDICATORS) {
-    const regex = new RegExp(indicator.pattern.source, indicator.pattern.flags);
-    let match;
+  const pushLink = (link: CausalLink) => {
+    const cause = cleanPhrase(link.cause);
+    const effect = cleanPhrase(link.effect);
+    if (!cause || !effect || cause.length < 2 || effect.length < 2) return;
+    if (cause.toLowerCase() === effect.toLowerCase()) return;
+    const key = `${cause.toLowerCase()}|${effect.toLowerCase()}|${link.type}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    links.push({ ...link, cause, effect });
+  };
 
-    while ((match = regex.exec(text)) !== null) {
-      const cause = cleanPhrase(match[1]);
-      const effect = cleanPhrase(match[2] || "");
+  const sentences = text
+    .split(/[.!?;]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 5);
 
-      if (!cause || !effect || cause.length < 2 || effect.length < 2) continue;
+  for (const sentence of sentences) {
+    // Split on "because"/"since" first so individual cause/effect sub-clauses match cleanly without spanning across "because"
+    const subParts = sentence.split(/\s+\b(?:because|since)\b\s+/i).map((s) => s.trim()).filter(Boolean);
 
-      const key = `${cause}|${effect}|${indicator.type}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
+    // 1. Explicit causal verb patterns within each clause
+    for (const part of subParts) {
+      for (const indicator of CAUSAL_INDICATORS) {
+        const regex = new RegExp(indicator.pattern.source, indicator.pattern.flags);
+        let match;
+        while ((match = regex.exec(part)) !== null) {
+          // If the cause contains "X and Y", trim to the clean clause
+          pushLink({
+            cause: match[1],
+            effect: match[2] || "",
+            type: indicator.type,
+            confidence: indicator.confidence,
+          });
+        }
+      }
+    }
 
-      links.push({
-        cause,
-        effect,
-        type: indicator.type,
-        confidence: indicator.confidence,
-      });
+    // 2. Implicit causal syntax ("due to", "causing", "X because Y")
+    const implicitLinks = extractImplicitCausality(sentence);
+    for (const link of implicitLinks) {
+      pushLink(link);
+    }
+
+    // 3. Clause-progression extraction for natural multi-clause descriptions
+    //    e.g. "Patients arrive unpredictably, triage is overwhelmed, and delays cascade through the system."
+    const subClauses = sentence
+      .split(/\s*[,;]+\s*(?:and\s+|then\s+|so\s+)?|\s+\band\s+(?:then\s+)?|\s+\bwhile\s+/i)
+      .map((c) => c.trim())
+      .filter((c) => c.length > 4 && !/\bbecause\b/i.test(c));
+
+    if (subClauses.length >= 2) {
+      const clauseNodes = subClauses.map(normalizeClauseNodeLabel).filter((n) => n.length >= 3);
+      for (let i = 0; i < clauseNodes.length - 1; i++) {
+        const fromNode = clauseNodes[i];
+        const toNode = clauseNodes[i + 1];
+        // Avoid duplicating an explicit link covering the exact same endpoints
+        const alreadyCovered = links.some(
+          (l) =>
+            (l.cause.toLowerCase().includes(fromNode.toLowerCase()) ||
+              fromNode.toLowerCase().includes(l.cause.toLowerCase())) &&
+            (l.effect.toLowerCase().includes(toNode.toLowerCase()) ||
+              toNode.toLowerCase().includes(l.effect.toLowerCase()))
+        );
+        if (!alreadyCovered) {
+          pushLink({
+            cause: fromNode,
+            effect: toNode,
+            type: inferLinkTypeFromClauses(subClauses[i], subClauses[i + 1]),
+            confidence: 0.78,
+          });
+        }
+      }
     }
   }
 
-  // Also extract implicit causal relationships from sentence structure
-  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 15);
-  for (const sentence of sentences) {
-    const implicitLinks = extractImplicitCausality(sentence);
-    for (const link of implicitLinks) {
-      const key = `${link.cause}|${link.effect}|${link.type}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        links.push(link);
+  // 4. Detect implicit feedback/cascade loop back to bottleneck when text explicitly describes cascading/spiraling dynamics
+  if (links.length >= 2 && (REINFORCING_LOOP_RE.test(text) || REGULATING_LOOP_RE.test(text))) {
+    const hasExplicitCycle = links.some((a) =>
+      links.some((b) => a.effect.toLowerCase() === b.cause.toLowerCase() && b.effect.toLowerCase() === a.cause.toLowerCase())
+    );
+    if (!hasExplicitCycle) {
+      const lastEffect = links[links.length - 1].effect;
+      const bottleneckNode =
+        links.find((l) => /\b(overload|triage|queue|backlog|bottleneck|capacity|system)\b/i.test(l.effect))?.effect ||
+        links[0].effect;
+      if (bottleneckNode && lastEffect.toLowerCase() !== bottleneckNode.toLowerCase()) {
+        pushLink({
+          cause: lastEffect,
+          effect: bottleneckNode,
+          type: REGULATING_LOOP_RE.test(text) ? "regulates" : "amplifies",
+          confidence: 0.72,
+        });
       }
     }
   }
@@ -191,10 +350,30 @@ function extractImplicitCausality(sentence: string): CausalLink[] {
   // "X due to Y" → Y triggers X
   const dueToMatch = lower.match(/((?:\b[\w-]+\b\s*){1,8})\s+(?:due to|because of|owing to|as a result of)\s+((?:\b[\w-]+\b\s*){1,8})/);
   if (dueToMatch) {
-    const cause = cleanPhrase(dueToMatch[2]);
-    const effect = cleanPhrase(dueToMatch[1]);
+    const cause = normalizeClauseNodeLabel(dueToMatch[2]);
+    const effect = normalizeClauseNodeLabel(dueToMatch[1]);
     if (cause && effect) {
-      links.push({ cause, effect, type: "triggers", confidence: 0.75 });
+      links.push({ cause, effect, type: "triggers", confidence: 0.78 });
+    }
+  }
+
+  // "X because Y" (clause-level causation) → Y triggers X
+  const becauseClauseMatch = lower.match(/^([^,;]{4,85}?)\s+(?:because|since)\s+(.{4,95})$/i);
+  if (becauseClauseMatch && !/^of\b/i.test(becauseClauseMatch[2])) {
+    const effect = normalizeClauseNodeLabel(becauseClauseMatch[1]);
+    const causeRaw = becauseClauseMatch[2];
+    // If causeRaw itself contains a causal verb like "A create B", link A -> B -> effect
+    const innerCauseMatch = causeRaw.match(/^(.+?)\s+(?:creates?|causes?|leads?\s+to|produces?|triggers?)\s+(.+)$/i);
+    if (innerCauseMatch) {
+      const c1 = normalizeClauseNodeLabel(innerCauseMatch[1]);
+      const c2 = normalizeClauseNodeLabel(innerCauseMatch[2]);
+      if (c1 && c2) links.push({ cause: c1, effect: c2, type: "triggers", confidence: 0.88 });
+      if (c2 && effect) links.push({ cause: c2, effect, type: "triggers", confidence: 0.84 });
+    } else {
+      const cause = normalizeClauseNodeLabel(causeRaw);
+      if (cause && effect) {
+        links.push({ cause, effect, type: "triggers", confidence: 0.82 });
+      }
     }
   }
 
@@ -278,7 +457,7 @@ function extractImplicitCausality(sentence: string): CausalLink[] {
 /**
  * Build causal chains from individual causal links.
  */
-export function buildCausalChains(links: CausalLink[]): CausalChain[] {
+export function buildCausalChains(links: CausalLink[], fullText: string = ""): CausalChain[] {
   if (links.length === 0) return [];
 
   const chains: CausalChain[] = [];
@@ -302,7 +481,7 @@ export function buildCausalChains(links: CausalLink[]): CausalChain[] {
   for (const link of links) hasIncoming.add(link.effect);
   const roots = [...allNodes].filter(n => !hasIncoming.has(n));
 
-  // If no clear roots, use highest-confidence causes
+  // If no clear roots (pure cycle), use highest-confidence causes
   const startNodes = roots.length > 0 ? roots : [links[0].cause];
 
   // Trace chains from each root
@@ -318,11 +497,16 @@ export function buildCausalChains(links: CausalLink[]): CausalChain[] {
       const entry = graph.get(current);
       if (!entry || entry.targets.length === 0) break;
 
-      const next = entry.targets[0];
+      // Prefer unvisited target first so the full forward chain is traced before closing a loop
+      const unvisitedNext = entry.targets.find((t) => !visited.has(t.node));
+      const next = unvisitedNext || entry.targets[0];
 
       // Detect feedback loops
       if (visited.has(next.node)) {
         hasLoop = true;
+        if (next.type === "regulates" || next.type === "inhibits" || next.type === "amplifies") {
+          regulators.push(`${current} ↺ ${next.node}`);
+        }
         break;
       }
 
@@ -338,7 +522,7 @@ export function buildCausalChains(links: CausalLink[]): CausalChain[] {
     }
 
     if (path.length >= 2) {
-      const chainType = classifyChainType(path, links, hasLoop);
+      const chainType = classifyChainType(path, links, hasLoop, fullText);
       chains.push({
         trigger: path[0],
         mediators: path.slice(1, -1),
@@ -353,26 +537,27 @@ export function buildCausalChains(links: CausalLink[]): CausalChain[] {
 }
 
 /**
- * Classify the type of a causal chain.
+ * Classify the type of a causal chain using both path topology and mechanism text signals.
  */
 function classifyChainType(
   path: string[],
   links: CausalLink[],
-  hasLoop: boolean
+  hasLoop: boolean,
+  fullText: string = ""
 ): CausalChain["chainType"] {
-  const pathText = path.join(" ").toLowerCase();
+  const combinedText = `${path.join(" ")} ${fullText}`.toLowerCase();
 
-  // Check explicit chain type indicators
+  // Check explicit chain type indicators first
   for (const [type, keywords] of Object.entries(CHAIN_TYPE_INDICATORS)) {
-    if (keywords.some(kw => pathText.includes(kw))) {
+    if (keywords.some(kw => combinedText.includes(kw))) {
       return type as CausalChain["chainType"];
     }
   }
 
-  // Infer from structure
+  // Infer from graph structure
   if (hasLoop) {
     const hasInhibition = links.some(l =>
-      path.includes(l.cause) && path.includes(l.effect) && l.type === "inhibits"
+      path.includes(l.cause) && (l.type === "inhibits" || l.type === "regulates")
     );
     return hasInhibition ? "negative-feedback" : "positive-feedback";
   }
@@ -390,19 +575,37 @@ function classifyChainType(
 /**
  * Build a MechanismSignature — the core abstraction for isomorphism matching.
  */
-export function buildMechanismSignature(text: string): MechanismSignature {
-  const links = extractCausalLinks(text);
-  const chains = buildCausalChains(links);
+export function buildMechanismSignature(
+  text: string,
+  precomputedLinks?: CausalLink[],
+  precomputedChains?: CausalChain[]
+): MechanismSignature {
+  const links = precomputedLinks ?? extractCausalLinks(text);
+  const chains = precomputedChains ?? buildCausalChains(links, text);
+
+  // Compute directional degree counts per normalized node label to inform role classification
+  const inDegreeMap = new Map<string, number>();
+  const outDegreeMap = new Map<string, number>();
+  const labelToId = (label: string) => label.toLowerCase().replace(/\s+/g, "-").substring(0, 40);
+
+  for (const link of links) {
+    const fromId = labelToId(link.cause);
+    const toId = labelToId(link.effect);
+    outDegreeMap.set(fromId, (outDegreeMap.get(fromId) || 0) + 1);
+    inDegreeMap.set(toId, (inDegreeMap.get(toId) || 0) + 1);
+  }
 
   // Build nodes with classified roles
   const nodeMap = new Map<string, MechanismNode>();
   const textLower = text.toLowerCase();
 
   const addNode = (label: string) => {
-    const id = label.toLowerCase().replace(/\s+/g, "-").substring(0, 30);
+    const id = labelToId(label);
     if (nodeMap.has(id)) return id;
 
-    const role = classifyRole(label, textLower);
+    const inDeg = inDegreeMap.get(id) || 0;
+    const outDeg = outDegreeMap.get(id) || 0;
+    const role = classifyRole(label, textLower, inDeg, outDeg);
     nodeMap.set(id, {
       id,
       label,
@@ -440,13 +643,22 @@ export function buildMechanismSignature(text: string): MechanismSignature {
     roleProfile[node.role] = (roleProfile[node.role] || 0) + 1;
   }
 
-  // Compute feedback count
-  const feedbackCount = chains.filter(
+  // Compute feedback count via graph cycle detection + regulating edges + feedback chains
+  const feedbackChainCount = chains.filter(
     c => c.chainType === "positive-feedback" || c.chainType === "negative-feedback" || c.chainType === "cyclic"
   ).length;
+  const graphCycleCount = countDirectedCycles(edges);
+  const regulatorEdgeCount = edges.filter((e) => e.type === "regulates").length;
+  const feedbackCount = Math.max(
+    feedbackChainCount,
+    graphCycleCount,
+    regulatorEdgeCount
+  );
 
-  // Compute cascade depth
-  const cascadeDepth = Math.max(0, ...chains.map(c => c.mediators.length + 2));
+  // Compute cascade depth (edges in longest extracted causal chain)
+  const cascadeDepth = chains.length > 0
+    ? Math.max(...chains.map(c => c.mediators.length + 1))
+    : 0;
 
   // Determine dominant chain type
   const chainTypeCounts: Record<string, number> = {};
@@ -479,24 +691,28 @@ export function buildMechanismSignature(text: string): MechanismSignature {
 }
 
 /**
- * Classify the functional role of a node based on its label and context.
+ * Classify the functional role of a node based on its label, local context, and graph topology.
  */
-function classifyRole(label: string, context: string): MechanismNode["role"] {
+function classifyRole(
+  label: string,
+  context: string,
+  inDegree: number = 0,
+  outDegree: number = 0
+): MechanismNode["role"] {
   const labelLower = label.toLowerCase();
 
-  let bestRole: MechanismNode["role"] = "processor";
+  let bestRole: MechanismNode["role"] | null = null;
   let bestScore = 0;
 
   for (const [role, keywords] of Object.entries(ROLE_INDICATORS)) {
     let score = 0;
     for (const kw of keywords) {
-      if (labelLower.includes(kw)) score += 2;
-      // Check if the keyword appears near the label in context
+      if (labelLower.includes(kw)) score += 3;
       const labelPos = context.indexOf(labelLower);
       if (labelPos >= 0) {
         const neighborhood = context.substring(
-          Math.max(0, labelPos - 60),
-          Math.min(context.length, labelPos + labelLower.length + 60)
+          Math.max(0, labelPos - 50),
+          Math.min(context.length, labelPos + labelLower.length + 50)
         );
         if (neighborhood.includes(kw)) score += 1;
       }
@@ -507,7 +723,15 @@ function classifyRole(label: string, context: string): MechanismNode["role"] {
     }
   }
 
-  return bestRole;
+  if (bestRole && bestScore >= 2) {
+    return bestRole;
+  }
+
+  // Topology-aware tie-breaker when keywords aren't decisive
+  if (outDegree > 0 && inDegree === 0) return "source";
+  if (inDegree > 0 && outDegree === 0) return "sink";
+  if (bestRole) return bestRole;
+  return "processor";
 }
 
 /**
@@ -570,8 +794,8 @@ export function scoreMechanismIsomorphism(sigA: MechanismSignature, sigB: Mechan
  */
 export function discoverMechanism(text: string): DiscoveredMechanism {
   const causalLinks = extractCausalLinks(text);
-  const causalChains = buildCausalChains(causalLinks);
-  const signature = buildMechanismSignature(text);
+  const causalChains = buildCausalChains(causalLinks, text);
+  const signature = buildMechanismSignature(text, causalLinks, causalChains);
 
   // Build natural language summary of the discovered mechanism
   const chainDescriptions = causalChains.slice(0, 3).map(chain => {
@@ -601,6 +825,35 @@ export function discoverMechanism(text: string): DiscoveredMechanism {
 }
 
 /* ── Helpers ── */
+
+function countDirectedCycles(edges: MechanismEdge[]): number {
+  const adj = new Map<string, string[]>();
+  for (const e of edges) {
+    if (!adj.has(e.from)) adj.set(e.from, []);
+    adj.get(e.from)!.push(e.to);
+  }
+
+  const state = new Map<string, 0 | 1 | 2>(); // 0=unvisited, 1=visiting, 2=done
+  let cycles = 0;
+
+  const dfs = (u: string) => {
+    state.set(u, 1);
+    for (const v of adj.get(u) || []) {
+      const s = state.get(v) || 0;
+      if (s === 1) {
+        cycles++;
+      } else if (s === 0) {
+        dfs(v);
+      }
+    }
+    state.set(u, 2);
+  };
+
+  for (const node of adj.keys()) {
+    if ((state.get(node) || 0) === 0) dfs(node);
+  }
+  return cycles;
+}
 
 function cleanPhrase(raw: string): string {
   if (!raw) return "";
